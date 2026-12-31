@@ -132,7 +132,18 @@
       display: grid;
       gap: 8px;
     }
+    .entry.voted { border-color: rgba(52, 211, 153, 0.45); }
     .entry-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+    .entry-meta-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .voted-badge {
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: var(--ok);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
     .entry-question { font-size: 0.85rem; color: var(--accent-2); font-style: italic; line-height: 1.35; }
     .entry-answer { font-size: 0.95rem; line-height: 1.4; }
     .vote-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -235,7 +246,10 @@
     <section class="card">
       <div class="row" style="justify-content:space-between;">
         <h2>Peer Judging Queue</h2>
-        <div class="detail">Voting as: <strong id="votingAsLabel">—</strong></div>
+        <div class="detail">
+          Voting as: <strong id="votingAsLabel">—</strong>
+          <span id="ownEntriesHiddenNote"></span>
+        </div>
       </div>
       <div id="peerQueue" class="queue">
         <div class="detail">No entries available to judge yet.</div>
@@ -289,6 +303,7 @@
         submitBtn: document.getElementById("submitBtn"),
         playerName: document.getElementById("playerName"),
         votingAsLabel: document.getElementById("votingAsLabel"),
+        ownEntriesHiddenNote: document.getElementById("ownEntriesHiddenNote"),
         entryAction: document.getElementById("entryAction"),
         questionWrap: document.getElementById("questionWrap"),
         questionId: document.getElementById("questionId"),
@@ -318,6 +333,23 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      function normalizedPlayerName() {
+        return String(el.playerName?.value || "").trim().toLowerCase();
+      }
+
+      function isOwnEntry(entry) {
+        const me = normalizedPlayerName();
+        if (!me) return false;
+        return String(entry?.player || "").trim().toLowerCase() === me;
+      }
+
+      function findMyVote(entry) {
+        const me = normalizedPlayerName();
+        if (!me) return null;
+        const votes = Array.isArray(entry?.votes) ? entry.votes : [];
+        return votes.find((v) => String(v?.voter || "").trim().toLowerCase() === me) || null;
       }
 
       function buildGuestLink() {
@@ -423,6 +455,7 @@
       function updateVotingAsLabel() {
         const name = String(el.playerName?.value || "").trim();
         if (el.votingAsLabel) el.votingAsLabel.textContent = name || "—";
+        renderPeerQueue(currentEntries);
       }
 
       function saveConfig() {
@@ -490,15 +523,33 @@
 
       function renderPeerQueue(entries) {
         if (!el.peerQueue) return;
-        if (!Array.isArray(entries) || entries.length === 0) {
-          el.peerQueue.innerHTML = '<div class="detail">No entries available to judge yet.</div>';
+        const allEntries = Array.isArray(entries) ? entries : [];
+        const visibleEntries = allEntries.filter((e) => !isOwnEntry(e));
+        const hiddenCount = allEntries.length - visibleEntries.length;
+
+        if (el.ownEntriesHiddenNote) {
+          el.ownEntriesHiddenNote.textContent = hiddenCount > 0
+            ? ` · ${hiddenCount} of your ${hiddenCount === 1 ? "answer" : "answers"} hidden`
+            : "";
+        }
+
+        if (!visibleEntries.length) {
+          const msg = hiddenCount > 0
+            ? "Your own answers are hidden. No other entries to judge yet."
+            : "No entries available to judge yet.";
+          el.peerQueue.innerHTML = `<div class="detail">${escapeHtml(msg)}</div>`;
           return;
         }
-        el.peerQueue.innerHTML = entries.slice().reverse().map((entry) => {
+        el.peerQueue.innerHTML = visibleEntries.slice().reverse().map((entry) => {
           const votes = Array.isArray(entry.votes) ? entry.votes : [];
           const avg = votes.length
             ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
             : "—";
+          const myVote = findMyVote(entry);
+          const myNote = myVote?.note ? ` · "${escapeHtml(myVote.note)}"` : "";
+          const votedBadge = myVote
+            ? `<span class="voted-badge">Voted ${escapeHtml(String(myVote.points))}/5${myNote}</span>`
+            : "";
           const questionText = resolveQuestionText(entry);
           const questionHtml = questionText
             ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>`
@@ -508,24 +559,29 @@
             : entry.action === "judge_round2"
               ? "Round 2 Pool"
               : entry.questionId || "Trivia";
+          const selectedPoints = myVote ? Number(myVote.points) : 3;
+          const noteValue = myVote?.note ? escapeHtml(myVote.note) : "";
           return `
-            <div class="entry" data-entry-id="${escapeHtml(entry.id)}">
+            <div class="entry${myVote ? " voted" : ""}" data-entry-id="${escapeHtml(entry.id)}">
               <div class="entry-top">
                 <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(badge)}</span>
-                <span>Peer avg: ${avg} (${votes.length} votes)</span>
+                <span class="entry-meta-right">
+                  ${votedBadge}
+                  <span>Peer avg: ${avg} (${votes.length} votes)</span>
+                </span>
               </div>
               ${questionHtml}
               <div class="entry-answer">${escapeHtml(entry.answer)}</div>
               <div class="vote-controls">
                 <select class="vote-points" aria-label="Score">
-                  <option value="5">5 — Legend</option>
-                  <option value="4">4 — Sharp</option>
-                  <option value="3" selected>3 — Solid</option>
-                  <option value="2">2 — Meh</option>
-                  <option value="1">1 — Questionable</option>
+                  <option value="5"${selectedPoints === 5 ? " selected" : ""}>5 — Legend</option>
+                  <option value="4"${selectedPoints === 4 ? " selected" : ""}>4 — Sharp</option>
+                  <option value="3"${selectedPoints === 3 ? " selected" : ""}>3 — Solid</option>
+                  <option value="2"${selectedPoints === 2 ? " selected" : ""}>2 — Meh</option>
+                  <option value="1"${selectedPoints === 1 ? " selected" : ""}>1 — Questionable</option>
                 </select>
-                <input class="vote-note" type="text" placeholder="Optional one-liner..." />
-                <button type="button" class="cast-vote-btn">Cast Vote</button>
+                <input class="vote-note" type="text" value="${noteValue}" placeholder="Optional one-liner..." />
+                <button type="button" class="cast-vote-btn">${myVote ? "Update Vote" : "Cast Vote"}</button>
               </div>
             </div>
           `;
