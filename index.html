@@ -44,7 +44,6 @@
     h1 { margin: 0; font-size: 1.4rem; }
     .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
     .status-box { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .status-row { display: flex; align-items: center; gap: 8px; }
     .pill {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -121,6 +120,7 @@
       gap: 8px;
     }
     .entry-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+    .entry-question { font-size: 0.85rem; color: var(--accent-2); font-style: italic; line-height: 1.35; }
     .entry-answer { font-size: 0.95rem; line-height: 1.4; }
     .vote-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .vote-controls select, .vote-controls input { width: auto; min-width: 110px; padding: 7px 10px; }
@@ -134,10 +134,7 @@
         <div class="sub">New Year Peer Judging &amp; Room Control</div>
       </div>
       <div class="status-box">
-        <div class="status-row">
-          <div id="statusPill" class="pill">Idle</div>
-          <button type="button" id="toggleHostBtn" class="ghost">Host</button>
-        </div>
+        <div id="statusPill" class="pill">Idle</div>
         <div id="statusDetail" class="detail">Waiting for sync...</div>
       </div>
     </header>
@@ -249,7 +246,6 @@
       const el = {
         cardsGrid: document.getElementById("cardsGrid"),
         hostCard: document.getElementById("hostCard"),
-        toggleHostBtn: document.getElementById("toggleHostBtn"),
         lockHostBtn: document.getElementById("lockHostBtn"),
         hostForm: document.getElementById("hostForm"),
         entryForm: document.getElementById("entryForm"),
@@ -292,10 +288,17 @@
           .replace(/"/g, "&quot;");
       }
 
+      function resolveQuestionText(entry) {
+        if (entry?.action === "judge_new_year_photo") return "";
+        const direct = String(entry?.questionText || "").trim();
+        if (direct) return direct;
+        const qid = String(entry?.questionId || "").trim();
+        return TRIVIA_QUESTIONS[qid] || "";
+      }
+
       function setHostVisible(visible, persist = true) {
         if (el.hostCard) el.hostCard.hidden = !visible;
         if (el.cardsGrid) el.cardsGrid.classList.toggle("single-col", !visible);
-        if (el.toggleHostBtn) el.toggleHostBtn.textContent = visible ? "Host ✓" : "Host";
         if (persist) {
           try {
             if (visible) localStorage.setItem(HOST_UNLOCK_KEY, "1");
@@ -304,30 +307,19 @@
         }
       }
 
-      function initHostVisibility() {
+      function applyUrlParams() {
         const params = new URLSearchParams(window.location.search);
-        const fromQuery = params.get("host") === "1";
-        let fromStorage = false;
+        const roomParam = params.get("room");
+        if (roomParam && el.roomCode) {
+          el.roomCode.value = cleanRoom(roomParam);
+        }
+        const isHostUrl = params.get("host") === "1";
+        let wasUnlocked = false;
         try {
-          fromStorage = localStorage.getItem(HOST_UNLOCK_KEY) === "1";
+          wasUnlocked = localStorage.getItem(HOST_UNLOCK_KEY) === "1";
         } catch {}
-        setHostVisible(fromQuery || fromStorage, fromQuery || fromStorage);
-      }
-
-      function handleHostToggle() {
-        const currentlyVisible = el.hostCard && !el.hostCard.hidden;
-        if (currentlyVisible) {
-          setHostVisible(false, true);
-          return;
-        }
-        const currentPass = String(el.gamePass?.value || "").trim();
-        if (!currentPass) {
-          const entered = window.prompt("Enter host pass (GAME_PASS) to open room controls:");
-          if (entered === null) return;
-          if (el.gamePass) el.gamePass.value = entered.trim();
-          saveConfig();
-        }
-        setHostVisible(true, true);
+        const showHost = isHostUrl || wasUnlocked;
+        setHostVisible(showHost, isHostUrl || wasUnlocked);
       }
 
       function updateVotingAsLabel() {
@@ -407,12 +399,17 @@
           const avg = votes.length
             ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
             : "—";
+          const questionText = resolveQuestionText(entry);
+          const questionHtml = questionText
+            ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>`
+            : "";
           return `
             <div class="entry" data-entry-id="${escapeHtml(entry.id)}">
               <div class="entry-top">
                 <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(entry.action === "judge_new_year_photo" ? "Photo Caption" : entry.questionId || "Trivia")}</span>
                 <span>Peer avg: ${avg} (${votes.length} votes)</span>
               </div>
+              ${questionHtml}
               <div class="entry-answer">${escapeHtml(entry.answer)}</div>
               <div class="vote-controls">
                 <select class="vote-points" aria-label="Score">
@@ -571,10 +568,9 @@
       }
 
       loadConfig();
-      initHostVisibility();
+      applyUrlParams();
       toggleQuestionSelect();
 
-      el.toggleHostBtn?.addEventListener("click", handleHostToggle);
       el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, true));
       el.playerName?.addEventListener("input", updateVotingAsLabel);
       el.hostForm?.addEventListener("submit", (e) => {
