@@ -1001,7 +1001,7 @@
       }
 
       function drawSourceToJpegBlob(source, width, height) {
-        const maxDim = 800;
+        const maxDim = 1024;
         const scale = Math.min(1, maxDim / Math.max(width, height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(width * scale));
@@ -1012,7 +1012,7 @@
           canvas.toBlob(
             (blob) => (blob ? resolve(blob) : reject(new Error("Canvas JPEG conversion failed"))),
             "image/jpeg",
-            0.7
+            0.75
           );
         });
       }
@@ -1037,7 +1037,7 @@
             elImg.onerror = () => reject(new Error("Unsupported image format on this device"));
             elImg.src = objectUrl;
           });
-          return await drawSourceToJpegBlob(img, img.naturalWidth || 800, img.naturalHeight || 600);
+          return await drawSourceToJpegBlob(img, img.naturalWidth || 1024, img.naturalHeight || 768);
         } finally {
           URL.revokeObjectURL(objectUrl);
         }
@@ -1085,9 +1085,10 @@
           if (el.photoFileInput) el.photoFileInput.value = "";
           applyRoomState(data, room);
           if (el.activityLog) {
+            const actionVerb = data.replaced ? "Replaced" : "Uploaded";
             el.activityLog.textContent = currentRound === 3
-              ? `Uploaded ${uploader}'s photo for Round 3 captions.`
-              : `Uploaded ${uploader}'s photo early—judging opens in Round 3.`;
+              ? `${actionVerb} ${uploader}'s photo for Round 3 captions.`
+              : `${actionVerb} ${uploader}'s photo early—judging opens in Round 3.`;
           }
         } catch (err) {
           if (el.activityLog) el.activityLog.textContent = `Upload failed: ${err.message || "Request failed"}`;
