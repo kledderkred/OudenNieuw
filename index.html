@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -427,6 +428,10 @@
       };
       let playerLocked = false;
       let isBusy = false;
+      let pollBusy = false;
+      let requestVersion = 0;
+      let queueKey = "";
+      let pendingJoin = null;
 
       const cleanUrl = (u) => String(u || DEFAULT_WORKER).trim().replace(/\/+$/, "") || DEFAULT_WORKER;
       const cleanRoom = (r) => String(r || "NY2027").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "") || "NY2027";
@@ -500,13 +505,18 @@
       }
 
       async function api(action, payload = {}, isHostAction = false) {
-        if (isBusy) return null;
+        if (isBusy) {
+          log("Another request is still in progress. Please try again.");
+          return null;
+        }
         isBusy = true;
+        requestVersion += 1;
         try {
           const base = cleanUrl(el.workerUrl.value);
           const room = cleanRoom(el.roomCode.value);
           const pass = String(el.gamePass.value || "").trim();
-          const body = isHostAction && pass ? { room, action, pass, ...payload } : { room, action, ...payload };
+          const body = { room, action, viewer: el.playerName.value.trim(), ...payload };
+          if (isHostAction && pass) body.pass = pass;
           const res = await fetch(`${base}/?room=${encodeURIComponent(room)}`, {
             method: "POST",
             headers: headers(isHostAction),
@@ -519,6 +529,9 @@
           }
           applyState(data);
           return data;
+        } catch (err) {
+          log(`Request failed: ${err?.message || "Please check your connection and try again."}`);
+          return null;
         } finally {
           isBusy = false;
         }
@@ -532,7 +545,11 @@
         try { localStorage.setItem(`ricardis_player_name_${cleanRoom(el.roomCode.value)}`, clean); } catch {}
         syncPlayerLockUI();
         renderAll();
-        if (!state.ended) await api("join_room", { player: clean });
+        if (state.ended || state.connectedPlayers.some((p) => normName(p) === normName(clean))) return;
+        if (!pendingJoin) {
+          pendingJoin = api("join_room", { player: clean }).finally(() => { pendingJoin = null; });
+        }
+        await pendingJoin;
       }
 
       function populateQuestions() {
@@ -589,40 +606,64 @@
 
         const activeQ = state.judging?.active ? state.judging : null;
         const activeQId = normQid(activeQ?.questionId);
+        const activeAction = activeQ?.action || activeQ?.questionKey?.split("::")[0];
+
         const queueEntries =
           state.phase === "judging"
             ? state.entries.filter((e) => {
-                const matchAction = activeQ ? e.action === activeQ.action : e.action === "judge_trivia";
+                const matchAction = activeQ ? e.action === activeAction : e.action === "judge_trivia";
                 const matchQ = activeQ ? normQid(e.questionId) === activeQId : true;
                 const notMine = !me || normName(e.player) !== me;
                 return matchAction && matchQ && notMine;
               })
             : [];
 
-        el.peerQueue.innerHTML = queueEntries.length
-          ? queueEntries.map((e) => {
-              const myVote = (e.votes || []).find((v) => normName(v.voter) === me);
-              const chips = (e.votes || []).map((v) => `<span class="reaction-chip">${esc(v.voter)}: ${v.points}/5${v.note ? ` — ${esc(v.note)}` : ""}</span>`).join("");
-              return `
-                <div class="entry ${myVote ? "voted" : ""}" data-entry-id="${esc(e.id)}">
+        const newQueueKey = JSON.stringify([state.sessionId, state.phase, activeQ?.questionKey, me,
+          queueEntries.map((e) => [e.id, e.player, e.answer, e.questionText])]);
+        if (newQueueKey !== queueKey) {
+          el.peerQueue.innerHTML = queueEntries.length
+            ? queueEntries.map((e) => `
+                <div class="entry" data-entry-id="${esc(e.id)}">
                   <div class="entry-top">
                     <strong>${esc(e.player)}</strong>
-                    <span>${myVote ? `<span class="voted-badge">Voted ${myVote.points}/5</span>` : `${e.voteCount ?? (e.votes || []).length} votes`}</span>
+                    <span class="vote-status"></span>
                   </div>
                   <div class="entry-question">${esc(e.questionText || normQid(e.questionId))}</div>
                   <div class="entry-answer">${esc(e.answer)}</div>
-                  ${chips ? `<div class="reactions">${chips}</div>` : ""}
+                  <div class="reactions" hidden></div>
                   <div class="vote-controls">
                     <select class="vote-points">
-                      ${[5, 4, 3, 2, 1].map((p) => `<option value="${p}" ${(myVote?.points ?? 3) === p ? "selected" : ""}>${p} pts</option>`).join("")}
+                      ${[5, 4, 3, 2, 1].map((p) => `<option value="${p}" ${p === 3 ? "selected" : ""}>${p} pts</option>`).join("")}
                     </select>
-                    <input class="vote-note" type="text" maxlength="160" placeholder="Short note..." value="${esc(myVote?.note || "")}" />
-                    <button type="button" class="primary vote-submit-btn">${myVote ? "Update Vote" : "Cast Vote"}</button>
+                    <input class="vote-note" type="text" maxlength="160" placeholder="Short note..." />
+                    <button type="button" class="primary vote-submit-btn">Cast Vote</button>
                   </div>
                 </div>
-              `;
-            }).join("")
-          : `<div class="detail">${state.phase === "judging" ? "No other entries to judge on this question." : `Phase is "${state.phase}" — host must click Start Judging.`}</div>`;
+              `).join("")
+            : `<div class="detail">${state.phase === "judging" ? "No other entries to judge on this question." : `Phase is "${state.phase}" — host must click Start Judging.`}</div>`;
+          queueKey = newQueueKey;
+        }
+
+        const cards = new Map(Array.from(el.peerQueue.querySelectorAll(".entry"), (card) => [card.dataset.entryId, card]));
+        for (const e of queueEntries) {
+          const card = cards.get(String(e.id));
+          const myVote = (e.votes || []).find((v) => normName(v.voter) === me);
+          const chips = (e.votes || []).map((v) => `<span class="reaction-chip">${esc(v.voter)}: ${v.points}/5${v.note ? ` — ${esc(v.note)}` : ""}</span>`).join("");
+          card.classList.toggle("voted", Boolean(myVote));
+          card.querySelector(".vote-status").innerHTML = myVote
+            ? `<span class="voted-badge">Voted ${myVote.points}/5</span>`
+            : `${e.voteCount ?? (e.votes || []).length} votes`;
+          const reactions = card.querySelector(".reactions");
+          reactions.hidden = !chips;
+          reactions.innerHTML = chips;
+          card.querySelector(".vote-submit-btn").textContent = myVote ? "Update Vote" : "Cast Vote";
+          if (!card.dataset.voteDirty) {
+            const points = card.querySelector(".vote-points");
+            const note = card.querySelector(".vote-note");
+            if (document.activeElement !== points) points.value = String(myVote?.points ?? 3);
+            if (document.activeElement !== note) note.value = myVote?.note || "";
+          }
+        }
 
         const mine = me ? state.entries.filter((e) => normName(e.player) === me) : [];
         el.myAnswersCountLabel.textContent = `${mine.length} answers`;
@@ -686,16 +727,23 @@
       }
 
       async function pollState() {
-        if (isBusy) return;
+        if (isBusy || pollBusy) return;
+        pollBusy = true;
+        const version = requestVersion;
+        const viewer = el.playerName.value.trim();
         try {
           const base = cleanUrl(el.workerUrl.value);
           const room = cleanRoom(el.roomCode.value);
           const h = {};
           const pass = String(el.gamePass.value || "").trim();
           if (pass) h["X-Game-Pass"] = pass;
-          const res = await fetch(`${base}/state?room=${encodeURIComponent(room)}`, { headers: h });
-          if (res.ok) applyState(await res.json());
-        } catch {}
+          const res = await fetch(`${base}/state?room=${encodeURIComponent(room)}&viewer=${encodeURIComponent(viewer)}`, { headers: h, cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (!isBusy && version === requestVersion && viewer === el.playerName.value.trim()
+                && room === cleanRoom(el.roomCode.value) && base === cleanUrl(el.workerUrl.value)) applyState(data);
+          }
+        } catch {} finally { pollBusy = false; }
       }
 
       el.questionId.addEventListener("change", populateQuestions);
@@ -721,6 +769,11 @@
         if (res) { el.poolQuestionInput.value = ""; log("Question saved."); }
       });
 
+      const markVoteDirty = (e) => {
+        if (e.target.matches(".vote-points, .vote-note")) e.target.closest(".entry").dataset.voteDirty = "1";
+      };
+      el.peerQueue.addEventListener("input", markVoteDirty);
+      el.peerQueue.addEventListener("change", markVoteDirty);
       el.peerQueue.addEventListener("click", async (e) => {
         const btn = e.target.closest(".vote-submit-btn");
         if (!btn) return;
@@ -733,8 +786,20 @@
           el.playerName.focus();
           return log("Enter your Player Name first to vote.");
         }
-        const res = await api("cast_vote", { entryId, voter, points, note });
-        if (res) log("Vote saved.");
+        if (isBusy) return log("Another request is still in progress. Please try again.");
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+        try {
+          const res = await api("cast_vote", { entryId, voter, points, note });
+          if (res) {
+            delete card.dataset.voteDirty;
+            log("Vote saved.");
+          }
+        } finally {
+          btn.disabled = false;
+          const saved = state.entries.find((ent) => String(ent.id) === entryId)?.votes?.find((v) => normName(v.voter) === normName(voter));
+          btn.textContent = saved ? "Update Vote" : "Cast Vote";
+        }
       });
 
       el.photoUploadForm.addEventListener("submit", async (e) => {
