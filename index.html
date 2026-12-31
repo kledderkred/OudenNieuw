@@ -267,6 +267,14 @@
       display: grid;
       gap: 10px;
     }
+    .judging-banner {
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 4px;
+    }
   </style>
 </head>
 <body>
@@ -308,7 +316,12 @@
         </div>
         <div class="row">
           <button type="button" id="openNextRoundBtn" class="primary">Open Round 2</button>
+          <button type="button" id="startJudgingBtn" class="primary">Start Judging (Before Bak)</button>
           <button type="button" id="endSessionBtn" class="gold-btn">End Session &amp; Show Winner</button>
+        </div>
+        <div id="hostJudgingRow" class="row" hidden>
+          <button type="button" id="nextQuestionBtn" class="gold-btn" disabled>Next Question</button>
+          <button type="button" id="forceNextQuestionBtn" class="ghost">Force Advance</button>
         </div>
         <div class="row" style="align-items:flex-end;">
           <label for="spotlightPlayerSelect" style="flex:1;min-width:190px;">
@@ -487,8 +500,16 @@
           <span id="ownEntriesHiddenNote"></span>
         </div>
       </div>
+      <div id="judgingBanner" class="judging-banner" hidden>
+        <div class="row" style="justify-content:space-between;">
+          <strong id="judgingProgressLabel">Question 1 of 1</strong>
+          <span id="judgingVotesLabel" class="detail">0/0 votes complete</span>
+        </div>
+        <div id="judgingQuestionText" class="entry-question"></div>
+        <div id="judgingRemainingLabel" class="detail"></div>
+      </div>
       <div id="peerQueue" class="queue">
-        <div class="detail">No entries available to judge yet.</div>
+        <div class="detail">Judging starts after the question rounds, before Round 4 Bak.</div>
       </div>
     </section>
 
@@ -574,6 +595,15 @@
         photoGallery: document.getElementById("photoGallery"),
         poolCard: document.getElementById("poolCard"),
         queueCard: document.getElementById("queueCard"),
+        judgingBanner: document.getElementById("judgingBanner"),
+        judgingProgressLabel: document.getElementById("judgingProgressLabel"),
+        judgingVotesLabel: document.getElementById("judgingVotesLabel"),
+        judgingQuestionText: document.getElementById("judgingQuestionText"),
+        judgingRemainingLabel: document.getElementById("judgingRemainingLabel"),
+        hostJudgingRow: document.getElementById("hostJudgingRow"),
+        startJudgingBtn: document.getElementById("startJudgingBtn"),
+        nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+        forceNextQuestionBtn: document.getElementById("forceNextQuestionBtn"),
         myAnswersCard: document.getElementById("myAnswersCard"),
         leaderboardCard: document.getElementById("leaderboardCard"),
         winnerBanner: document.getElementById("winnerBanner"),
@@ -621,6 +651,8 @@
 
       let currentSessionId = "";
       let currentRound = 1;
+      let currentPhase = "answering";
+      let currentJudging = null;
       let isEnded = false;
       let playerLocked = false;
       let currentPlayers = [];
@@ -739,10 +771,12 @@
       }
 
       function syncAlreadyAnsweredUI() {
-        const lockedForQuestion = hasAnsweredCurrentQuestion();
+        const lockedForQuestion = currentPhase === "judging" || hasAnsweredCurrentQuestion();
         if (el.submitBtn) {
           el.submitBtn.disabled = isBusy || lockedForQuestion;
-          el.submitBtn.textContent = lockedForQuestion ? "Already Answered" : "Post Entry";
+          el.submitBtn.textContent = currentPhase === "judging"
+            ? "Locked (Judging)"
+            : (hasAnsweredCurrentQuestion() ? "Already Answered" : "Post Entry");
         }
         if (el.answerText) {
           el.answerText.disabled = lockedForQuestion;
@@ -978,10 +1012,11 @@
       }
 
       function syncRoundAndFinaleUI() {
-        const isPhotoUploadOpen = !isEnded && currentRound <= 3;
-        const isCaptionJudgingOpen = !isEnded && currentRound === 3;
-        const isPhotoOnlySubmitRound = !isEnded && currentRound === 3;
-        const isBakRound = !isEnded && currentRound === 4;
+        const isJudging = !isEnded && currentPhase === "judging";
+        const isBakRound = !isEnded && (currentPhase === "bak" || currentRound === 4);
+        const isPhotoUploadOpen = !isEnded && !isJudging && !isBakRound && currentRound <= 3;
+        const isCaptionJudgingOpen = !isEnded && !isJudging && !isBakRound && currentRound === 3;
+        const isPhotoOnlySubmitRound = !isEnded && !isJudging && !isBakRound && currentRound === 3;
         const expectedAction = ROUND_ACTIONS[currentRound] || "judge_trivia";
 
         if (el.entryAction) el.entryAction.value = expectedAction;
@@ -1003,19 +1038,37 @@
         }
 
         if (el.roundPill) {
-          el.roundPill.textContent = isEnded ? "Final" : `Round ${currentRound}`;
+          if (isEnded) el.roundPill.textContent = "Final";
+          else if (isJudging) el.roundPill.textContent = "Judging";
+          else el.roundPill.textContent = `Round ${currentRound}`;
           el.roundPill.className = isEnded ? "pill gold" : "pill";
         }
+
         if (el.openNextRoundBtn) {
           el.openNextRoundBtn.textContent = currentRound < 4 ? `Open Round ${currentRound + 1}` : "Round 4 Active";
-          el.openNextRoundBtn.disabled = isBusy || isEnded || currentRound >= 4;
+          el.openNextRoundBtn.disabled = isBusy || isEnded || isJudging || currentRound >= 4;
+        }
+        if (el.startJudgingBtn) {
+          el.startJudgingBtn.disabled = isBusy || isEnded || isJudging || isBakRound;
+        }
+        if (el.hostJudgingRow) {
+          el.hostJudgingRow.hidden = !isJudging;
+        }
+        if (el.nextQuestionBtn) {
+          const allVoted = Boolean(currentJudging?.allVoted);
+          const isLast = (currentJudging?.index ?? 0) + 1 >= (currentJudging?.total ?? 1);
+          el.nextQuestionBtn.textContent = isLast ? "Finish Judging → Open Bak" : "Next Question";
+          el.nextQuestionBtn.disabled = isBusy || !isJudging || !allVoted;
+        }
+        if (el.forceNextQuestionBtn) {
+          el.forceNextQuestionBtn.disabled = isBusy || !isJudging;
         }
         if (el.endSessionBtn) el.endSessionBtn.disabled = isBusy || isEnded;
 
-        if (el.submitCard) el.submitCard.hidden = isEnded;
+        if (el.submitCard) el.submitCard.hidden = isEnded || isJudging;
         if (el.photoRoundCard) el.photoRoundCard.hidden = !isPhotoUploadOpen;
-        if (el.poolCard) el.poolCard.hidden = isEnded || isPhotoOnlySubmitRound || isBakRound;
-        if (el.queueCard) el.queueCard.hidden = isEnded || isPhotoOnlySubmitRound;
+        if (el.poolCard) el.poolCard.hidden = isEnded || isJudging || isPhotoOnlySubmitRound || isBakRound;
+        if (el.queueCard) el.queueCard.hidden = isEnded || isBakRound;
         if (el.myAnswersCard) el.myAnswersCard.hidden = isEnded;
 
         updateQuestionPreview();
@@ -1085,7 +1138,7 @@
         }
 
         const me = normalizedPlayerName();
-        const canJudgeCaptions = !isEnded && currentRound === 3;
+        const canJudgeCaptions = !isEnded && currentPhase !== "judging" && currentRound === 3;
 
         el.photoGallery.innerHTML = currentPhotos.slice().reverse().map((photo) => {
           const photoCaptions = currentCaptions.filter((c) => c.photoId === photo.id);
@@ -1232,6 +1285,8 @@
         }
 
         currentRound = [1, 2, 3, 4].includes(Number(data.round)) ? Number(data.round) : 1;
+        currentPhase = String(data.phase || "answering");
+        currentJudging = data.judging || null;
         isEnded = Boolean(data.ended);
         currentPlayers = Array.isArray(data.players) ? data.players : [];
         currentConnectedPlayers = Array.isArray(data.connectedPlayers) ? data.connectedPlayers : [];
@@ -1259,8 +1314,8 @@
         renderLeaderboard(currentPlayers);
         syncRoundAndFinaleUI();
         setStatus(
-          isEnded ? "Ended" : `Live: ${currentPhotos.length} photos`,
-          `Room ${data.room || fallbackRoom} · ${isEnded ? "Final results" : `Round ${currentRound}`}`,
+          isEnded ? "Ended" : (currentPhase === "judging" ? "Judging" : `Live: ${currentPhotos.length} photos`),
+          `Room ${data.room || fallbackRoom} · ${isEnded ? "Final results" : (currentPhase === "judging" ? "Per-question judging" : `Round ${currentRound}`)}`,
           isEnded ? "gold" : "ok"
         );
       }
@@ -1323,9 +1378,41 @@
 
       function renderPeerQueue(entries) {
         if (!el.peerQueue) return;
-        const allEntries = (Array.isArray(entries) ? entries : []).filter((e) => e.action !== "judge_new_year_photo");
-        const visibleEntries = allEntries.filter((e) => !isOwnEntry(e));
-        const hiddenCount = allEntries.length - visibleEntries.length;
+
+        if (currentPhase !== "judging") {
+          if (el.judgingBanner) el.judgingBanner.hidden = true;
+          if (el.ownEntriesHiddenNote) el.ownEntriesHiddenNote.textContent = "";
+          el.peerQueue.innerHTML = '<div class="detail">Peer judging starts after the question rounds, before Round 4 Bak.</div>';
+          return;
+        }
+
+        const activeQ = currentJudging;
+        if (el.judgingBanner) {
+          el.judgingBanner.hidden = false;
+          if (el.judgingProgressLabel) {
+            el.judgingProgressLabel.textContent = `Question ${(activeQ?.index ?? 0) + 1} of ${activeQ?.total ?? 1}`;
+          }
+          if (el.judgingVotesLabel) {
+            el.judgingVotesLabel.textContent = `${activeQ?.votedCount ?? 0}/${activeQ?.requiredCount ?? 0} votes complete`;
+          }
+          if (el.judgingQuestionText) {
+            el.judgingQuestionText.textContent = activeQ?.questionText ? `Q: ${activeQ.questionText}` : "";
+          }
+          if (el.judgingRemainingLabel) {
+            const rem = Array.isArray(activeQ?.remainingVoters) ? activeQ.remainingVoters : [];
+            el.judgingRemainingLabel.textContent = rem.length
+              ? `Waiting for votes from: ${rem.join(", ")}`
+              : "Everyone has finished voting on this question.";
+          }
+        }
+
+        const qEntries = (Array.isArray(entries) ? entries : []).filter(
+          (e) =>
+            e.action === activeQ?.action &&
+            String(e.questionId || "q1") === String(activeQ?.questionId || "q1")
+        );
+        const visibleEntries = qEntries.filter((e) => !isOwnEntry(e));
+        const hiddenCount = qEntries.length - visibleEntries.length;
 
         if (el.ownEntriesHiddenNote) {
           el.ownEntriesHiddenNote.textContent = hiddenCount > 0
@@ -1334,26 +1421,14 @@
         }
         if (!visibleEntries.length) {
           const msg = hiddenCount > 0
-            ? "Your own answers are hidden. No other entries to judge yet."
-            : "No entries available to judge yet.";
+            ? "Your own answer is hidden. No other responses for this question."
+            : "No responses for this question yet.";
           el.peerQueue.innerHTML = `<div class="detail">${escapeHtml(msg)}</div>`;
           return;
         }
+
         el.peerQueue.innerHTML = visibleEntries.slice().reverse().map((entry) => {
-          const isBak = entry.action === "judge_bak";
           const questionText = resolveQuestionText(entry);
-          if (isBak) {
-            return `
-              <div class="entry" data-entry-id="${escapeHtml(entry.id)}">
-                <div class="entry-top">
-                  <span><strong>${escapeHtml(entry.player)}</strong> · Round 4 Bak</span>
-                  <span class="detail">No entry voting</span>
-                </div>
-                ${questionText ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>` : ""}
-                <div class="entry-answer">${escapeHtml(entry.answer)}</div>
-              </div>
-            `;
-          }
           const votes = Array.isArray(entry.votes) ? entry.votes : [];
           const avg = votes.length
             ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
@@ -1390,7 +1465,7 @@
 
       async function submitBakVote(event) {
         event.preventDefault();
-        if (isEnded || currentRound !== 4) return;
+        if (isEnded || currentPhase !== "bak") return;
         const voter = String(el.playerName?.value || "").trim();
         const targetPlayer = String(el.bakVoteTarget?.value || "").trim();
         if (!voter || !targetPlayer) return;
@@ -1424,7 +1499,7 @@
 
       async function submitBakPerf(event) {
         event.preventDefault();
-        if (isEnded || currentRound !== 4) return;
+        if (isEnded || currentPhase !== "bak") return;
         const judge = String(el.playerName?.value || "").trim();
         const targetPlayer = String(el.bakPerfTarget?.value || "").trim();
         const score = Number(el.bakPerfScore?.value || 3);
@@ -1504,7 +1579,7 @@
 
       async function uploadPhoto(event) {
         event.preventDefault();
-        if (isEnded || currentRound > 3) {
+        if (isEnded || currentPhase === "judging" || currentRound > 3) {
           if (el.activityLog) el.activityLog.textContent = "Photo uploads are closed.";
           return;
         }
@@ -1545,9 +1620,7 @@
           applyRoomState(data, room);
           if (el.activityLog) {
             const actionVerb = data.replaced ? "Replaced" : "Uploaded";
-            el.activityLog.textContent = currentRound === 3
-              ? `${actionVerb} ${uploader}'s photo for Round 3 captions.`
-              : `${actionVerb} ${uploader}'s photo early—judging opens in Round 3.`;
+            el.activityLog.textContent = `${actionVerb} ${uploader}'s photo.`;
           }
         } catch (err) {
           if (el.activityLog) el.activityLog.textContent = `Upload failed: ${err.message || "Request failed"}`;
@@ -1558,7 +1631,7 @@
       }
 
       async function handlePhotoGalleryClick(event) {
-        if (isEnded || currentRound !== 3) return;
+        if (isEnded || currentPhase === "judging" || currentRound !== 3) return;
         const author = String(el.playerName?.value || "").trim();
         if (!author) return;
         await registerPlayerName(author);
@@ -1636,7 +1709,7 @@
         }
       }
 
-      async function hostAction(action) {
+      async function hostAction(action, extra = {}) {
         saveConfig();
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
@@ -1647,7 +1720,7 @@
           const res = await fetch(`${base}/`, {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-Game-Pass": pass },
-            body: JSON.stringify({ action, room, pass })
+            body: JSON.stringify({ action, room, pass, ...extra })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
@@ -1690,7 +1763,7 @@
 
       async function submitPoolQuestion(event) {
         event.preventDefault();
-        if (isEnded) return;
+        if (isEnded || currentPhase === "judging") return;
         saveConfig();
         const author = String(el.playerName?.value || "").trim();
         const text = String(el.poolQuestionInput?.value || "").trim();
@@ -1721,7 +1794,7 @@
 
       async function submitEntry(event) {
         event.preventDefault();
-        if (isEnded || currentRound === 3) return;
+        if (isEnded || currentPhase === "judging" || currentRound === 3) return;
         if (hasAnsweredCurrentQuestion()) {
           if (el.activityLog) el.activityLog.textContent = "You have already submitted an answer for this question.";
           syncAlreadyAnsweredUI();
@@ -1773,7 +1846,7 @@
       }
 
       async function handlePeerVoteClick(event) {
-        if (isEnded) return;
+        if (isEnded || currentPhase !== "judging") return;
         const btn = event.target.closest(".cast-vote-btn");
         if (!btn) return;
         const card = btn.closest(".entry");
@@ -1824,6 +1897,9 @@
       el.copyGuestLinkBtn?.addEventListener("click", copyGuestLink);
       el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, false));
       el.openNextRoundBtn?.addEventListener("click", () => hostAction("advance_round"));
+      el.startJudgingBtn?.addEventListener("click", () => hostAction("start_judging"));
+      el.nextQuestionBtn?.addEventListener("click", () => hostAction("advance_judging_question", { force: false }));
+      el.forceNextQuestionBtn?.addEventListener("click", () => hostAction("advance_judging_question", { force: true }));
       el.endSessionBtn?.addEventListener("click", () => hostAction("end_session"));
       el.setSpotlightBtn?.addEventListener("click", saveSpotlightPlayer);
       el.spotlightForm?.addEventListener("submit", submitSpotlightSpeech);
