@@ -1,5 +1,56 @@
 <!doctype html>
 <html lang="en">
+  <style>
+  :root {
+    --bg-blue: #0f2942;
+    --card-blue: #163a5f;
+    --card-border: #2b6cb0;
+    --text-light: #f0f7ff;
+    --muted-blue: #bdd7f1;
+    --accent-blue: #2563eb;
+    --accent-blue-hover: #1d4ed8;
+  }
+
+  body {
+    background: linear-gradient(180deg, #0b1f33 0%, var(--bg-blue) 100%);
+    color: var(--text-light);
+  }
+
+  /* Targets the top host/login card and scoreboard cards */
+  .card,
+  .panel,
+  .box,
+  section,
+  form {
+    background-color: var(--card-blue);
+    border-color: var(--card-border);
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: #0d233a;
+    color: var(--text-light);
+    border: 1px solid #3b82f6;
+  }
+
+  input::placeholder {
+    color: var(--muted-blue);
+    opacity: 0.75;
+  }
+
+  button,
+  .btn {
+    background-color: var(--accent-blue);
+    color: #ffffff;
+    border: 1px solid #3b82f6;
+  }
+
+  button:hover,
+  .btn:hover {
+    background-color: var(--accent-blue-hover);
+  }
+</style>
 <head>
   <link rel="icon" href="data:,">
   <meta charset="utf-8" />
