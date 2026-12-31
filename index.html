@@ -56,8 +56,6 @@
       font-weight: 600;
       font-size: 0.9rem;
     }
-    .pill.ok { border-color: rgba(52, 211, 153, 0.6); color: var(--ok); }
-    .pill.err { border-color: rgba(251, 113, 133, 0.6); color: var(--err); }
     .detail { color: var(--muted); font-size: 0.82rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .grid.single-col { grid-template-columns: 1fr; }
@@ -433,6 +431,7 @@
       const cleanUrl = (u) => String(u || DEFAULT_WORKER).trim().replace(/\/+$/, "") || DEFAULT_WORKER;
       const cleanRoom = (r) => String(r || "NY2027").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "") || "NY2027";
       const normName = (v) => String(v || "").trim().toLowerCase();
+      const normQid = (q) => String(q || "").trim() || "q1";
       const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       const log = (msg) => { el.activityLog.textContent = msg; };
 
@@ -506,14 +505,16 @@
         try {
           const base = cleanUrl(el.workerUrl.value);
           const room = cleanRoom(el.roomCode.value);
+          const pass = String(el.gamePass.value || "").trim();
+          const body = isHostAction && pass ? { room, action, pass, ...payload } : { room, action, ...payload };
           const res = await fetch(`${base}/?room=${encodeURIComponent(room)}`, {
             method: "POST",
             headers: headers(isHostAction),
-            body: JSON.stringify({ room, action, ...payload })
+            body: JSON.stringify(body)
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || data.ok === false) {
-            log(`Error: ${data.error || res.status}`);
+            log(`Error (${res.status}): ${data.error || "Request failed"}`);
             return null;
           }
           applyState(data);
@@ -589,8 +590,9 @@
 
         // Peer queue (active judging question only, excluding own entries)
         const activeQ = state.judging?.active ? state.judging : null;
+        const activeQId = normQid(activeQ?.questionId);
         const queueEntries = activeQ
-          ? state.entries.filter((e) => e.action === activeQ.action && String(e.questionId || "q1") === String(activeQ.questionId || "q1") && normName(e.player) !== me)
+          ? state.entries.filter((e) => e.action === activeQ.action && normQid(e.questionId) === activeQId && normName(e.player) !== me)
           : [];
 
         el.peerQueue.innerHTML = queueEntries.length
@@ -603,7 +605,7 @@
                     <strong>${esc(e.player)}</strong>
                     <span>${myVote ? `<span class="voted-badge">Voted ${myVote.points}/5</span>` : `${e.voteCount ?? (e.votes || []).length} votes`}</span>
                   </div>
-                  <div class="entry-question">${esc(e.questionText || e.questionId)}</div>
+                  <div class="entry-question">${esc(e.questionText || normQid(e.questionId))}</div>
                   <div class="entry-answer">${esc(e.answer)}</div>
                   ${chips ? `<div class="reactions">${chips}</div>` : ""}
                   <div class="vote-controls">
@@ -616,16 +618,17 @@
                 </div>
               `;
             }).join("")
-          : `<div class="detail">${activeQ ? "No other entries to judge on this question." : "Judging starts after the host opens judging."}</div>`;
+          : `<div class="detail">${activeQ ? "No other entries to judge on this question." : `Phase is "${state.phase}" — host must click Start Judging.`}</div>`;
 
         // My answers
         const mine = me ? state.entries.filter((e) => normName(e.player) === me) : [];
         el.myAnswersCountLabel.textContent = `${mine.length} answers`;
         el.myAnswersList.innerHTML = mine.length
-          ? mine.map((e) => `<div class="entry"><div class="entry-question">${esc(e.questionText || e.questionId)}</div><div class="entry-answer">${esc(e.answer)}</div><div class="detail">${(e.votes || []).length} revealed votes</div></div>`).join("")
+          ? mine.map((e) => `<div class="entry"><div class="entry-question">${esc(e.questionText || normQid(e.questionId))}</div><div class="entry-answer">${esc(e.answer)}</div><div class="detail">${(e.votes || []).length} revealed votes</div></div>`).join("")
           : `<div class="detail">Enter your Player Name to see your answers.</div>`;
 
         // Photos & captions
+        const players = collectPlayers();
         el.photoCountLabel.textContent = `${state.photos.length} photos`;
         el.photoGallery.innerHTML = state.photos.length
           ? state.photos.map((p) => {
@@ -648,7 +651,6 @@
           : `<div class="detail">No photos uploaded yet.</div>`;
 
         // Spotlight
-        const players = collectPlayers();
         el.spotlightPlayerSelect.innerHTML = `<option value="">None (off)</option>` + players.map((p) => `<option value="${esc(p)}" ${state.spotlightPlayer === p ? "selected" : ""}>${esc(p)}</option>`).join("");
         el.spotlightBox.hidden = !state.spotlightPlayer && !state.spotlightSpeech;
         el.spotlightIntro.hidden = !state.spotlightPlayer;
@@ -697,12 +699,12 @@
         } catch {}
       }
 
-      // Event bindings
+      el.questionId.addEventListener("change", populateQuestions);
       el.playerName.addEventListener("change", () => registerPlayerName(el.playerName.value));
       el.entryForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         await registerPlayerName(el.playerName.value);
-        const qId = el.questionId.value;
+        const qId = normQid(el.questionId.value);
         const res = await api("post_entry", {
           entryAction: el.entryAction.value,
           player: el.playerName.value.trim(),
@@ -786,7 +788,6 @@
         if (res) { el.spotlightText.value = ""; log("Spotlight shared."); }
       });
 
-      // Host controls
       el.hostForm.addEventListener("submit", async (e) => { e.preventDefault(); saveConfig(); await pollState(); });
       el.openNextRoundBtn.addEventListener("click", () => api("advance_round", {}, true));
       el.startJudgingBtn.addEventListener("click", () => api("start_judging", {}, true));
