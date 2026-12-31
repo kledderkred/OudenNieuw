@@ -1001,7 +1001,7 @@
       }
 
       function drawSourceToJpegBlob(source, width, height) {
-        const maxDim = 1280;
+        const maxDim = 800;
         const scale = Math.min(1, maxDim / Math.max(width, height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(width * scale));
@@ -1012,7 +1012,7 @@
           canvas.toBlob(
             (blob) => (blob ? resolve(blob) : reject(new Error("Canvas JPEG conversion failed"))),
             "image/jpeg",
-            0.82
+            0.7
           );
         });
       }
@@ -1037,7 +1037,7 @@
             elImg.onerror = () => reject(new Error("Unsupported image format on this device"));
             elImg.src = objectUrl;
           });
-          return await drawSourceToJpegBlob(img, img.naturalWidth || 1280, img.naturalHeight || 960);
+          return await drawSourceToJpegBlob(img, img.naturalWidth || 800, img.naturalHeight || 600);
         } finally {
           URL.revokeObjectURL(objectUrl);
         }
@@ -1068,7 +1068,7 @@
 
         isBusy = true;
         if (el.uploadPhotoBtn) el.uploadPhotoBtn.disabled = true;
-        if (el.activityLog) el.activityLog.textContent = "Uploading photo...";
+        if (el.activityLog) el.activityLog.textContent = "Compressing & uploading photo...";
         try {
           const blob = await compressImageToJpeg(file);
           const res = await fetch(`${base}/upload?room=${encodeURIComponent(room)}`, {
