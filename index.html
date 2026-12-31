@@ -582,18 +582,22 @@
 
         populateQuestions();
 
-        // Pool
         el.poolCountLabel.textContent = `${state.questions.length} questions`;
         el.poolList.innerHTML = state.questions.length
           ? state.questions.map((q) => `<div class="pool-item"><strong>${esc(q.author)}</strong><span>${esc(q.text)}</span></div>`).join("")
           : `<div class="detail">No player questions submitted yet.</div>`;
 
-        // Peer queue (active judging question only, excluding own entries)
         const activeQ = state.judging?.active ? state.judging : null;
         const activeQId = normQid(activeQ?.questionId);
-        const queueEntries = activeQ
-          ? state.entries.filter((e) => e.action === activeQ.action && normQid(e.questionId) === activeQId && normName(e.player) !== me)
-          : [];
+        const queueEntries =
+          state.phase === "judging"
+            ? state.entries.filter((e) => {
+                const matchAction = activeQ ? e.action === activeQ.action : e.action === "judge_trivia";
+                const matchQ = activeQ ? normQid(e.questionId) === activeQId : true;
+                const notMine = !me || normName(e.player) !== me;
+                return matchAction && matchQ && notMine;
+              })
+            : [];
 
         el.peerQueue.innerHTML = queueEntries.length
           ? queueEntries.map((e) => {
@@ -618,16 +622,14 @@
                 </div>
               `;
             }).join("")
-          : `<div class="detail">${activeQ ? "No other entries to judge on this question." : `Phase is "${state.phase}" — host must click Start Judging.`}</div>`;
+          : `<div class="detail">${state.phase === "judging" ? "No other entries to judge on this question." : `Phase is "${state.phase}" — host must click Start Judging.`}</div>`;
 
-        // My answers
         const mine = me ? state.entries.filter((e) => normName(e.player) === me) : [];
         el.myAnswersCountLabel.textContent = `${mine.length} answers`;
         el.myAnswersList.innerHTML = mine.length
           ? mine.map((e) => `<div class="entry"><div class="entry-question">${esc(e.questionText || normQid(e.questionId))}</div><div class="entry-answer">${esc(e.answer)}</div><div class="detail">${(e.votes || []).length} revealed votes</div></div>`).join("")
           : `<div class="detail">Enter your Player Name to see your answers.</div>`;
 
-        // Photos & captions
         const players = collectPlayers();
         el.photoCountLabel.textContent = `${state.photos.length} photos`;
         el.photoGallery.innerHTML = state.photos.length
@@ -650,7 +652,6 @@
             }).join("")
           : `<div class="detail">No photos uploaded yet.</div>`;
 
-        // Spotlight
         el.spotlightPlayerSelect.innerHTML = `<option value="">None (off)</option>` + players.map((p) => `<option value="${esc(p)}" ${state.spotlightPlayer === p ? "selected" : ""}>${esc(p)}</option>`).join("");
         el.spotlightBox.hidden = !state.spotlightPlayer && !state.spotlightSpeech;
         el.spotlightIntro.hidden = !state.spotlightPlayer;
@@ -659,7 +660,6 @@
         el.spotlightSpeechDisplay.textContent = state.spotlightSpeech ? `${state.spotlightSpeech.author}: ${state.spotlightSpeech.text}` : "";
         el.spotlightForm.hidden = !(state.spotlightPlayer && normName(state.spotlightPlayer) === me);
 
-        // Bak round
         el.bakVoteCountLabel.textContent = `${state.bakVotes.length} votes`;
         el.bakLeaderLabel.textContent = state.bakLeader ? state.bakLeader.targetPlayer : "Nog geen stemmen";
         el.bakLeaderVotes.textContent = state.bakLeader ? `${state.bakLeader.votes} votes` : "0 votes";
@@ -670,7 +670,6 @@
         el.bakPerfTarget.innerHTML = optsHtml;
         el.bakPerfList.innerHTML = state.bakPerformances.map((p) => `<div class="pool-item"><strong>${esc(p.targetPlayer)}</strong><span>+${p.score} by ${esc(p.judge)}${p.note ? ` — ${esc(p.note)}` : ""}</span></div>`).join("");
 
-        // Leaderboard & winner
         el.leaderboardBody.innerHTML = state.players.length
           ? state.players.map((p, i) => `<tr class="${state.ended && i === 0 ? "winner-row" : ""}"><td>${esc(p.name)}</td><td>${p.r1}</td><td>${p.r2}</td><td>${p.r3}</td><td>${p.r4}</td><td>${p.peer}</td><td><strong>${p.total}</strong></td></tr>`).join("")
           : `<tr><td colspan="7">No scores yet.</td></tr>`;
@@ -730,7 +729,10 @@
         const points = Number(card.querySelector(".vote-points").value || 3);
         const note = card.querySelector(".vote-note").value.trim();
         const voter = el.playerName.value.trim();
-        if (!voter) return log("Set your player name first.");
+        if (!voter) {
+          el.playerName.focus();
+          return log("Enter your Player Name first to vote.");
+        }
         const res = await api("cast_vote", { entryId, voter, points, note });
         if (res) log("Vote saved.");
       });
