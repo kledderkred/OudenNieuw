@@ -329,6 +329,7 @@
               <option value="judge_trivia">Round 1: Ricardis Trivia</option>
               <option value="judge_round2">Round 2: Player Question Pool</option>
               <option value="judge_new_year_photo">Round 3: Photo Captions</option>
+              <option value="judge_bak">Round 4: Wie moet er een bak trekken?</option>
             </select>
           </label>
           <div id="textEntryFields" style="display:grid;gap:10px;">
@@ -336,9 +337,13 @@
               Question
               <select id="questionId" name="questionId"></select>
             </label>
+            <label id="bakTargetWrap" for="bakTargetPlayer" hidden>
+              Wie moet er een bak trekken? (verbonden spelers)
+              <select id="bakTargetPlayer" name="bakTargetPlayer"></select>
+            </label>
             <label for="answerText">
-              Answer
-              <textarea id="answerText" name="answerText" rows="3" required placeholder="Type answer..."></textarea>
+              Answer / Motivation
+              <textarea id="answerText" name="answerText" rows="3" required placeholder="Type answer or why they should pull a bak..."></textarea>
             </label>
             <button type="submit" id="submitBtn" class="primary">Post Entry</button>
           </div>
@@ -402,10 +407,10 @@
       <h2>Leaderboard</h2>
       <table>
         <thead>
-          <tr><th>Player</th><th>R1</th><th>R2</th><th>R3</th><th>Peer</th><th>Total</th></tr>
+          <tr><th>Player</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>Peer</th><th>Total</th></tr>
         </thead>
         <tbody id="leaderboardBody">
-          <tr><td colspan="6">No scores yet.</td></tr>
+          <tr><td colspan="7">No scores yet.</td></tr>
         </tbody>
       </table>
     </section>
@@ -419,8 +424,10 @@
       const ROUND_ACTIONS = {
         1: "judge_trivia",
         2: "judge_round2",
-        3: "judge_new_year_photo"
+        3: "judge_new_year_photo",
+        4: "judge_bak"
       };
+      const ROUND4_QUESTION = "Wie moet er een bak trekken?";
       const TRIVIA_QUESTIONS = {
         q1: "Wat zou de ongeschreven regel moeten zijn bij het trekken van een bak?",
         q2: "Wat is de beste manier om vanavond onvergetelijk te maken?",
@@ -474,6 +481,8 @@
         entryAction: document.getElementById("entryAction"),
         questionWrap: document.getElementById("questionWrap"),
         questionId: document.getElementById("questionId"),
+        bakTargetWrap: document.getElementById("bakTargetWrap"),
+        bakTargetPlayer: document.getElementById("bakTargetPlayer"),
         answerText: document.getElementById("answerText"),
         roundPill: document.getElementById("roundPill"),
         statusPill: document.getElementById("statusPill"),
@@ -489,6 +498,7 @@
       let isEnded = false;
       let playerLocked = false;
       let currentPlayers = [];
+      let currentConnectedPlayers = [];
       let currentEntries = [];
       let currentQuestions = [];
       let currentPhotos = [];
@@ -532,16 +542,54 @@
         if (el.votingAsLabel) el.votingAsLabel.textContent = name || "—";
       }
 
-      function lockPlayerName(name) {
+      async function registerPlayerName(name) {
         const clean = String(name || "").trim();
         if (!clean) return;
+        const alreadyLocked = playerLocked && normName(el.playerName?.value) === normName(clean);
         if (el.playerName) el.playerName.value = clean;
         playerLocked = true;
         try { localStorage.setItem(playerStorageKey(), clean); } catch {}
         syncPlayerLockUI();
+        populateBakTargetSelect();
         renderPeerQueue(currentEntries);
         renderMyAnswers(currentEntries);
         renderPhotoGallery();
+
+        if (!alreadyLocked && !isEnded) {
+          const base = cleanUrl(el.workerUrl?.value);
+          const room = cleanRoom(el.roomCode?.value);
+          try {
+            const res = await fetch(`${base}/`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "join_room", room, player: clean })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok !== false) applyRoomState(data, room);
+          } catch {}
+        }
+      }
+
+      function populateBakTargetSelect() {
+        if (!el.bakTargetPlayer) return;
+        const prev = el.bakTargetPlayer.value;
+        const me = normalizedPlayerName();
+        const names = Array.from(new Set([
+          ...currentConnectedPlayers,
+          ...currentPlayers.map((p) => p.name)
+        ])).filter(Boolean);
+
+        const options = names.filter((n) => normName(n) !== me);
+        const list = options.length ? options : names;
+
+        if (!list.length) {
+          el.bakTargetPlayer.innerHTML = '<option value="">Nog geen spelers verbonden</option>';
+          return;
+        }
+        el.bakTargetPlayer.innerHTML = list.map((n) =>
+          `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`
+        ).join("");
+        if (prev && list.includes(prev)) el.bakTargetPlayer.value = prev;
       }
 
       function isOwnEntry(entry) {
@@ -582,10 +630,12 @@
 
       function syncRoundAndFinaleUI() {
         const isPhotoRound = !isEnded && currentRound === 3;
+        const isBakRound = !isEnded && currentRound === 4;
         const expectedAction = ROUND_ACTIONS[currentRound] || "judge_trivia";
         if (el.entryAction) el.entryAction.value = expectedAction;
         if (el.textEntryFields) el.textEntryFields.hidden = isPhotoRound;
         if (el.questionWrap) el.questionWrap.style.display = currentRound === 1 || currentRound === 2 ? "grid" : "none";
+        if (el.bakTargetWrap) el.bakTargetWrap.hidden = !isBakRound;
         if (el.answerText) el.answerText.required = !isPhotoRound;
 
         if (el.roundPill) {
@@ -593,14 +643,14 @@
           el.roundPill.className = isEnded ? "pill gold" : "pill";
         }
         if (el.openNextRoundBtn) {
-          el.openNextRoundBtn.textContent = currentRound < 3 ? `Open Round ${currentRound + 1}` : "Round 3 Active";
-          el.openNextRoundBtn.disabled = isBusy || isEnded || currentRound >= 3;
+          el.openNextRoundBtn.textContent = currentRound < 4 ? `Open Round ${currentRound + 1}` : "Round 4 Active";
+          el.openNextRoundBtn.disabled = isBusy || isEnded || currentRound >= 4;
         }
         if (el.endSessionBtn) el.endSessionBtn.disabled = isBusy || isEnded;
 
         if (el.submitCard) el.submitCard.hidden = isEnded;
         if (el.photoRoundCard) el.photoRoundCard.hidden = !isPhotoRound;
-        if (el.poolCard) el.poolCard.hidden = isEnded || isPhotoRound;
+        if (el.poolCard) el.poolCard.hidden = isEnded || isPhotoRound || isBakRound;
         if (el.queueCard) el.queueCard.hidden = isEnded || isPhotoRound;
         if (el.myAnswersCard) el.myAnswersCard.hidden = isEnded;
 
@@ -611,7 +661,7 @@
             if (topLeader) {
               if (el.winnerName) el.winnerName.textContent = topLeader.name;
               if (el.winnerScore) {
-                el.winnerScore.textContent = `${topLeader.total} pts (R1 ${Number(topLeader.r1 || 0)} · R2 ${Number(topLeader.r2 || 0)} · R3 ${Number(topLeader.r3 || 0)} · Peer ${Number(topLeader.peer || 0)})`;
+                el.winnerScore.textContent = `${topLeader.total} pts (R1 ${Number(topLeader.r1 || 0)} · R2 ${Number(topLeader.r2 || 0)} · R3 ${Number(topLeader.r3 || 0)} · R4 ${Number(topLeader.r4 || 0)} · Peer ${Number(topLeader.peer || 0)})`;
               }
             } else {
               if (el.winnerName) el.winnerName.textContent = "No scores yet";
@@ -713,6 +763,7 @@
       }
 
       function resolveQuestionText(entry) {
+        if (entry?.action === "judge_bak") return ROUND4_QUESTION;
         if (entry?.action === "judge_new_year_photo") return "";
         const direct = String(entry?.questionText || "").trim();
         if (direct) return direct;
@@ -783,14 +834,16 @@
       }
 
       function applyRoomState(data, fallbackRoom) {
-        currentRound = [1, 2, 3].includes(Number(data.round)) ? Number(data.round) : 1;
+        currentRound = [1, 2, 3, 4].includes(Number(data.round)) ? Number(data.round) : 1;
         isEnded = Boolean(data.ended);
         currentPlayers = Array.isArray(data.players) ? data.players : [];
+        currentConnectedPlayers = Array.isArray(data.connectedPlayers) ? data.connectedPlayers : [];
         currentEntries = Array.isArray(data.entries) ? data.entries : [];
         currentQuestions = Array.isArray(data.questions) ? data.questions : [];
         currentPhotos = Array.isArray(data.photos) ? data.photos : [];
         currentCaptions = Array.isArray(data.captions) ? data.captions : [];
 
+        populateBakTargetSelect();
         renderQuestionPool(currentQuestions);
         populateQuestionSelect();
         renderPhotoGallery();
@@ -808,17 +861,18 @@
       function renderLeaderboard(players) {
         if (!el.leaderboardBody) return;
         if (!Array.isArray(players) || players.length === 0) {
-          el.leaderboardBody.innerHTML = '<tr><td colspan="6">No scores yet.</td></tr>';
+          el.leaderboardBody.innerHTML = '<tr><td colspan="7">No scores yet.</td></tr>';
           return;
         }
         el.leaderboardBody.innerHTML = players.map((p, idx) => {
           const r1 = Number(p.r1 || 0);
           const r2 = Number(p.r2 || 0);
           const r3 = Number(p.r3 || 0);
+          const r4 = Number(p.r4 || 0);
           const peer = Number(p.peer || 0);
-          const total = Number(p.total ?? (r1 + r2 + r3 + peer));
+          const total = Number(p.total ?? (r1 + r2 + r3 + r4 + peer));
           const isWinner = isEnded && idx === 0;
-          return `<tr class="${isWinner ? "winner-row" : ""}"><td>${isWinner ? "✦ " : ""}<strong>${escapeHtml(p.name)}</strong></td><td>${r1}</td><td>${r2}</td><td>${r3}</td><td>${peer}</td><td><strong>${total}</strong></td></tr>`;
+          return `<tr class="${isWinner ? "winner-row" : ""}"><td>${isWinner ? "✦ " : ""}<strong>${escapeHtml(p.name)}</strong></td><td>${r1}</td><td>${r2}</td><td>${r3}</td><td>${r4}</td><td>${peer}</td><td><strong>${total}</strong></td></tr>`;
         }).join("");
       }
 
@@ -843,13 +897,14 @@
             : "—";
           const notes = votes.map((v) => String(v?.note || "").trim()).filter(Boolean);
           const questionText = resolveQuestionText(entry);
+          const targetLine = entry.targetPlayer ? ` → Bak voor <strong>${escapeHtml(entry.targetPlayer)}</strong>` : "";
           const reactionsHtml = notes.length
             ? `<div class="reactions">${notes.map((n) => `<span class="reaction-chip">"${escapeHtml(n)}"</span>`).join("")}</div>`
             : `<div class="detail">No one-liner reactions yet.</div>`;
           return `
             <div class="entry">
               <div class="entry-top">
-                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(entry.questionId || "Entry")}</span>
+                <span><strong>${escapeHtml(entry.player)}</strong>${targetLine} · ${escapeHtml(entry.questionId || "Entry")}</span>
                 <span>Peer avg: ${avg} (${votes.length} votes)</span>
               </div>
               ${questionText ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>` : ""}
@@ -889,21 +944,26 @@
           const questionText = resolveQuestionText(entry);
           const selectedPoints = myVote ? Number(myVote.points) : 3;
           const noteValue = myVote?.note ? escapeHtml(myVote.note) : "";
+          const isBak = entry.action === "judge_bak";
+          const badge = isBak
+            ? `Bak: ${entry.targetPlayer || "?"}`
+            : entry.action === "judge_round2" ? "Round 2 Pool" : entry.questionId || "Trivia";
+          const voteLabel = isBak ? "Was het een terechte bak? (1–5)" : "Score";
           return `
             <div class="entry${myVote ? " voted" : ""}" data-entry-id="${escapeHtml(entry.id)}">
               <div class="entry-top">
-                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(entry.action === "judge_round2" ? "Round 2 Pool" : entry.questionId || "Trivia")}</span>
+                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(badge)}</span>
                 <span class="entry-meta-right">${votedBadge}<span>Peer avg: ${avg} (${votes.length} votes)</span></span>
               </div>
               ${questionText ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>` : ""}
               <div class="entry-answer">${escapeHtml(entry.answer)}</div>
               <div class="vote-controls">
-                <select class="vote-points" aria-label="Score">
-                  <option value="5"${selectedPoints === 5 ? " selected" : ""}>5 — Legend</option>
-                  <option value="4"${selectedPoints === 4 ? " selected" : ""}>4 — Sharp</option>
-                  <option value="3"${selectedPoints === 3 ? " selected" : ""}>3 — Solid</option>
-                  <option value="2"${selectedPoints === 2 ? " selected" : ""}>2 — Meh</option>
-                  <option value="1"${selectedPoints === 1 ? " selected" : ""}>1 — Questionable</option>
+                <select class="vote-points" aria-label="${escapeHtml(voteLabel)}">
+                  <option value="5"${selectedPoints === 5 ? " selected" : ""}>5 — Terechte bak (+5)</option>
+                  <option value="4"${selectedPoints === 4 ? " selected" : ""}>4 — Scherp (+4)</option>
+                  <option value="3"${selectedPoints === 3 ? " selected" : ""}>3 — Prima (+3)</option>
+                  <option value="2"${selectedPoints === 2 ? " selected" : ""}>2 — Matig (+2)</option>
+                  <option value="1"${selectedPoints === 1 ? " selected" : ""}>1 — Zwak (+1)</option>
                 </select>
                 <input class="vote-note" type="text" value="${noteValue}" placeholder="Optional one-liner..." />
                 <button type="button" class="cast-vote-btn">${myVote ? "Update Vote" : "Cast Vote"}</button>
@@ -932,13 +992,8 @@
         if (isEnded) return;
         const uploader = String(el.playerName?.value || "").trim();
         const file = el.photoFileInput?.files?.[0];
-        if (!uploader) {
-          if (el.activityLog) el.activityLog.textContent = "Enter your Player Name first before uploading a photo.";
-          el.playerName?.focus();
-          return;
-        }
-        if (!file) return;
-        lockPlayerName(uploader);
+        if (!uploader || !file) return;
+        await registerPlayerName(uploader);
 
         saveConfig();
         const base = cleanUrl(el.workerUrl?.value);
@@ -946,7 +1001,6 @@
 
         isBusy = true;
         if (el.uploadPhotoBtn) el.uploadPhotoBtn.disabled = true;
-        if (el.activityLog) el.activityLog.textContent = "Compressing & uploading photo...";
         try {
           const blob = await compressImageToJpeg(file);
           const res = await fetch(`${base}/upload?room=${encodeURIComponent(room)}`, {
@@ -962,7 +1016,6 @@
           if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
           if (el.photoFileInput) el.photoFileInput.value = "";
           applyRoomState(data, room);
-          if (el.activityLog) el.activityLog.textContent = `Uploaded ${uploader}'s photo for Round 3 captions.`;
         } catch (err) {
           if (el.activityLog) el.activityLog.textContent = `Upload failed: ${err.message || "Request failed"}`;
         } finally {
@@ -974,12 +1027,8 @@
       async function handlePhotoGalleryClick(event) {
         if (isEnded) return;
         const author = String(el.playerName?.value || "").trim();
-        if (!author) {
-          if (el.activityLog) el.activityLog.textContent = "Enter your Player Name first.";
-          el.playerName?.focus();
-          return;
-        }
-        lockPlayerName(author);
+        if (!author) return;
+        await registerPlayerName(author);
 
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
@@ -1002,7 +1051,6 @@
             const data = await res.json().catch(() => ({}));
             if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
             applyRoomState(data, room);
-            if (el.activityLog) el.activityLog.textContent = `Added caption as ${author}.`;
           } catch (err) {
             if (el.activityLog) el.activityLog.textContent = `Caption error: ${err.message || "Request failed"}`;
           } finally {
@@ -1018,10 +1066,7 @@
           const captionId = wrap?.dataset.captionId;
           const points = Number(wrap?.querySelector(".caption-vote-points")?.value || 3);
           const cap = currentCaptions.find((c) => c.id === captionId);
-          if (cap && normName(cap.author) === normName(author)) {
-            if (el.activityLog) el.activityLog.textContent = "You can't vote on your own caption.";
-            return;
-          }
+          if (cap && normName(cap.author) === normName(author)) return;
 
           isBusy = true;
           voteBtn.disabled = true;
@@ -1034,7 +1079,6 @@
             const data = await res.json().catch(() => ({}));
             if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
             applyRoomState(data, room);
-            if (el.activityLog) el.activityLog.textContent = `Voted ${points}/5 on caption.`;
           } catch (err) {
             if (el.activityLog) el.activityLog.textContent = `Caption vote failed: ${err.message || "Request failed"}`;
           } finally {
@@ -1118,7 +1162,7 @@
         const author = String(el.playerName?.value || "").trim();
         const text = String(el.poolQuestionInput?.value || "").trim();
         if (!author || !text) return;
-        lockPlayerName(author);
+        await registerPlayerName(author);
 
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
@@ -1151,14 +1195,21 @@
         const entryAction = ROUND_ACTIONS[currentRound] || "judge_trivia";
         const player = String(el.playerName?.value || "").trim();
         const answer = String(el.answerText?.value || "").trim();
-        const questionId = el.questionId?.value || "q1";
+        const questionId = entryAction === "judge_bak" ? "bak" : (el.questionId?.value || "q1");
+        const targetPlayer = entryAction === "judge_bak" ? String(el.bakTargetPlayer?.value || "").trim() : "";
         if (!player || !answer) return;
-        lockPlayerName(player);
+        if (entryAction === "judge_bak" && !targetPlayer) {
+          if (el.activityLog) el.activityLog.textContent = "Kies eerst een speler voor Round 4.";
+          return;
+        }
+        await registerPlayerName(player);
 
         const poolItem = currentQuestions.find((q) => q.id === questionId);
-        const questionText = entryAction === "judge_round2"
-          ? (poolItem?.text || "")
-          : (TRIVIA_QUESTIONS[questionId] || TRIVIA_QUESTIONS.q1);
+        const questionText = entryAction === "judge_bak"
+          ? ROUND4_QUESTION
+          : entryAction === "judge_round2"
+            ? (poolItem?.text || "")
+            : (TRIVIA_QUESTIONS[questionId] || TRIVIA_QUESTIONS.q1);
 
         isBusy = true;
         if (el.submitBtn) el.submitBtn.disabled = true;
@@ -1166,7 +1217,16 @@
           const res = await fetch(`${base}/`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "post_entry", entryAction, room, player, questionId, questionText, answer })
+            body: JSON.stringify({
+              action: "post_entry",
+              entryAction,
+              room,
+              player,
+              targetPlayer,
+              questionId,
+              questionText,
+              answer
+            })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
@@ -1190,7 +1250,7 @@
         const note = String(card?.querySelector(".vote-note")?.value || "").trim();
         const voter = String(el.playerName?.value || "").trim();
         if (!entryId || !voter) return;
-        lockPlayerName(voter);
+        await registerPlayerName(voter);
 
         const entry = currentEntries.find((e) => e.id === entryId);
         if (entry && normName(entry.player) === normName(voter)) {
