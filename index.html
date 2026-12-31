@@ -361,7 +361,7 @@
         return fromPool || TRIVIA_QUESTIONS[qid] || "";
       }
 
-      function setHostVisible(visible, persist = true) {
+      function setHostVisible(visible, persist = false) {
         if (el.hostCard) el.hostCard.hidden = !visible;
         if (el.cardsGrid) el.cardsGrid.classList.toggle("single-col", !visible);
         if (persist) {
@@ -378,13 +378,11 @@
         if (roomParam && el.roomCode) {
           el.roomCode.value = cleanRoom(roomParam);
         }
-        const isHostUrl = params.get("host") === "1";
-        let wasUnlocked = false;
         try {
-          wasUnlocked = localStorage.getItem(HOST_UNLOCK_KEY) === "1";
+          localStorage.removeItem(HOST_UNLOCK_KEY);
         } catch {}
-        const showHost = isHostUrl || wasUnlocked;
-        setHostVisible(showHost, isHostUrl || wasUnlocked);
+        const isHostUrl = params.get("host") === "1";
+        setHostVisible(isHostUrl, false);
       }
 
       function updateVotingAsLabel() {
@@ -691,7 +689,7 @@
       applyUrlParams();
       toggleQuestionSelect();
 
-      el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, true));
+      el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, false));
       el.playerName?.addEventListener("input", updateVotingAsLabel);
       el.hostForm?.addEventListener("submit", (e) => {
         e.preventDefault();
