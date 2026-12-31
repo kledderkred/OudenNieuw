@@ -26,7 +26,7 @@
       min-height: 100vh;
       padding: 24px 16px 64px;
     }
-    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
     header {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -37,6 +37,9 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      position: sticky;
+      top: 12px;
+      z-index: 10;
     }
     h1 { margin: 0; font-size: 1.4rem; }
     .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
@@ -52,7 +55,7 @@
     .pill.ok { border-color: rgba(52, 211, 153, 0.6); color: var(--ok); }
     .pill.err { border-color: rgba(251, 113, 133, 0.6); color: var(--err); }
     .detail { color: var(--muted); font-size: 0.82rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     section.card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -72,7 +75,7 @@
       color: var(--text);
       font: inherit;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     button {
       padding: 10px 14px;
       border-radius: 10px;
@@ -105,6 +108,19 @@
       min-height: 64px;
       color: var(--muted);
     }
+    .queue { display: grid; gap: 10px; }
+    .entry {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .entry-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+    .entry-answer { font-size: 0.95rem; line-height: 1.4; }
+    .vote-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .vote-controls select, .vote-controls input { width: auto; min-width: 110px; padding: 7px 10px; }
   </style>
 </head>
 <body>
@@ -112,7 +128,7 @@
     <header>
       <div>
         <h1>Ricardishof · Café De Blauwe Tak</h1>
-        <div class="sub">New Year Party Judge &amp; Room Control</div>
+        <div class="sub">New Year Party Judge, Peer Voting &amp; Room Control</div>
       </div>
       <div class="status-box">
         <div id="statusPill" class="pill">Idle</div>
@@ -179,20 +195,36 @@
             Answer / Caption
             <textarea id="answerText" name="answerText" rows="3" required placeholder="Type answer or photo caption..."></textarea>
           </label>
-          <button type="submit" id="judgeBtn" class="primary">Submit &amp; Judge</button>
+          <div class="row">
+            <button type="submit" id="judgeBtn" class="primary">Submit &amp; Judge</button>
+            <button type="button" id="postOnlyBtn">Post for Peer Vote Only</button>
+          </div>
         </form>
         <div id="judgeOutput" class="log">No submissions judged yet.</div>
       </section>
     </div>
 
     <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h2>Peer Judging Queue</h2>
+        <label for="voterName" style="display:flex;align-items:center;gap:8px;margin:0;">
+          <span>Voting as</span>
+          <input id="voterName" type="text" autocomplete="off" placeholder="Your name" style="width:160px;padding:6px 10px;" />
+        </label>
+      </div>
+      <div id="peerQueue" class="queue">
+        <div class="detail">No entries available to judge yet.</div>
+      </div>
+    </section>
+
+    <section class="card">
       <h2>Leaderboard</h2>
       <table>
         <thead>
-          <tr><th>Player</th><th>R1</th><th>R2</th><th>R3</th><th>Total</th></tr>
+          <tr><th>Player</th><th>R1</th><th>R2</th><th>R3</th><th>Peer</th><th>Total</th></tr>
         </thead>
         <tbody id="leaderboardBody">
-          <tr><td colspan="5">No scores yet.</td></tr>
+          <tr><td colspan="6">No scores yet.</td></tr>
         </tbody>
       </table>
     </section>
@@ -201,6 +233,7 @@
   <script>
     (() => {
       const STORAGE_KEY = "ricardis_party_config_v1";
+      const ENTRIES_KEY = "ricardis_party_entries_v1";
       const DEFAULT_WORKER = "https://ricardis-party-judge.derksjoerdsma.workers.dev";
       const TRIVIA_QUESTIONS = {
         q1: "What is the unwritten house rule for the first toast at Café De Blauwe Tak?",
@@ -220,7 +253,9 @@
         gamePass: document.getElementById("gamePass"),
         resetRoomBtn: document.getElementById("resetRoomBtn"),
         judgeBtn: document.getElementById("judgeBtn"),
+        postOnlyBtn: document.getElementById("postOnlyBtn"),
         playerName: document.getElementById("playerName"),
+        voterName: document.getElementById("voterName"),
         judgeAction: document.getElementById("judgeAction"),
         questionWrap: document.getElementById("questionWrap"),
         questionId: document.getElementById("questionId"),
@@ -228,8 +263,11 @@
         statusPill: document.getElementById("statusPill"),
         statusDetail: document.getElementById("statusDetail"),
         judgeOutput: document.getElementById("judgeOutput"),
+        peerQueue: document.getElementById("peerQueue"),
         leaderboardBody: document.getElementById("leaderboardBody")
       };
+
+      let currentEntries = [];
 
       function cleanUrl(raw) {
         return String(raw || DEFAULT_WORKER).trim().replace(/\/+$/, "") || DEFAULT_WORKER;
@@ -239,6 +277,14 @@
         return String(raw || "NY2027").trim().toUpperCase() || "NY2027";
       }
 
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       function saveConfig() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -246,7 +292,8 @@
             roomCode: cleanRoom(el.roomCode?.value),
             hostName: String(el.hostName?.value || "Derk").trim(),
             playerCount: Number(el.playerCount?.value || 10),
-            gamePass: String(el.gamePass?.value || "")
+            gamePass: String(el.gamePass?.value || ""),
+            voterName: String(el.voterName?.value || "").trim()
           }));
         } catch {}
       }
@@ -260,6 +307,24 @@
           if (saved.hostName && el.hostName) el.hostName.value = saved.hostName;
           if (saved.playerCount && el.playerCount) el.playerCount.value = saved.playerCount;
           if (saved.gamePass && el.gamePass) el.gamePass.value = saved.gamePass;
+          if (saved.voterName && el.voterName) el.voterName.value = saved.voterName;
+        } catch {}
+      }
+
+      function readLocalEntries(room) {
+        try {
+          const all = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "{}");
+          return Array.isArray(all[room]) ? all[room] : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function writeLocalEntries(room, entries) {
+        try {
+          const all = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "{}");
+          all[room] = entries;
+          localStorage.setItem(ENTRIES_KEY, JSON.stringify(all));
         } catch {}
       }
 
@@ -273,23 +338,69 @@
         }
       }
 
-      function renderLeaderboard(players) {
+      function renderLeaderboard(players, entries = currentEntries) {
         if (!el.leaderboardBody) return;
+        const peerTotals = {};
+        for (const entry of entries || []) {
+          const name = String(entry.player || "").trim().toLowerCase();
+          if (!name) continue;
+          const sum = (entry.votes || []).reduce((acc, v) => acc + Number(v.points || 0), 0);
+          peerTotals[name] = (peerTotals[name] || 0) + sum;
+        }
+
         if (!Array.isArray(players) || players.length === 0) {
-          el.leaderboardBody.innerHTML = '<tr><td colspan="5">No scores yet.</td></tr>';
+          const localNames = Object.keys(peerTotals);
+          if (localNames.length === 0) {
+            el.leaderboardBody.innerHTML = '<tr><td colspan="6">No scores yet.</td></tr>';
+            return;
+          }
+          el.leaderboardBody.innerHTML = localNames.map((key) => {
+            const p = peerTotals[key];
+            return `<tr><td>${escapeHtml(key)}</td><td>0</td><td>0</td><td>0</td><td>${p}</td><td><strong>${p}</strong></td></tr>`;
+          }).join("");
           return;
         }
-        el.leaderboardBody.innerHTML = players.map((p) => (
-          `<tr><td>${escapeHtml(p.name)}</td><td>${Number(p.r1 || 0)}</td><td>${Number(p.r2 || 0)}</td><td>${Number(p.r3 || 0)}</td><td><strong>${Number(p.total || 0)}</strong></td></tr>`
-        )).join("");
+
+        el.leaderboardBody.innerHTML = players.map((p) => {
+          const peer = Number(p.peer ?? peerTotals[String(p.name || "").trim().toLowerCase()] ?? 0);
+          const total = Number(p.total ?? (Number(p.r1 || 0) + Number(p.r2 || 0) + Number(p.r3 || 0) + peer));
+          return `<tr><td>${escapeHtml(p.name)}</td><td>${Number(p.r1 || 0)}</td><td>${Number(p.r2 || 0)}</td><td>${Number(p.r3 || 0)}</td><td>${peer}</td><td><strong>${total}</strong></td></tr>`;
+        }).join("");
       }
 
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+      function renderPeerQueue(entries) {
+        if (!el.peerQueue) return;
+        if (!Array.isArray(entries) || entries.length === 0) {
+          el.peerQueue.innerHTML = '<div class="detail">No entries available to judge yet.</div>';
+          return;
+        }
+
+        el.peerQueue.innerHTML = entries.slice().reverse().map((entry) => {
+          const votes = Array.isArray(entry.votes) ? entry.votes : [];
+          const avg = votes.length
+            ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
+            : "—";
+          return `
+            <div class="entry" data-entry-id="${escapeHtml(entry.id)}">
+              <div class="entry-top">
+                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(entry.action === "judge_new_year_photo" ? "Photo Caption" : entry.questionId || "Trivia")}</span>
+                <span>AI: ${entry.aiScore ?? "—"} · Peer avg: ${avg} (${votes.length} votes)</span>
+              </div>
+              <div class="entry-answer">${escapeHtml(entry.answer)}</div>
+              <div class="vote-controls">
+                <select class="vote-points" aria-label="Score">
+                  <option value="5">5 — Legend</option>
+                  <option value="4">4 — Sharp</option>
+                  <option value="3" selected>3 — Solid</option>
+                  <option value="2">2 — Meh</option>
+                  <option value="1">1 — Questionable</option>
+                </select>
+                <input class="vote-note" type="text" placeholder="Optional one-liner..." />
+                <button type="button" class="cast-vote-btn">Cast Vote</button>
+              </div>
+            </div>
+          `;
+        }).join("");
       }
 
       async function syncRoom() {
@@ -302,10 +413,17 @@
           if (!res.ok || data.ok === false) {
             throw new Error(data.error || `HTTP ${res.status}`);
           }
+          currentEntries = Array.isArray(data.entries) && data.entries.length
+            ? data.entries
+            : readLocalEntries(room);
           const count = Number(data.photoCount ?? (Array.isArray(data.photos) ? data.photos.length : 0));
-          renderLeaderboard(data.players || []);
+          renderPeerQueue(currentEntries);
+          renderLeaderboard(data.players || [], currentEntries);
           setStatus(`Live: ${count} photos`, `Room ${data.room || room} · Round ${data.round || 1}`, "ok");
         } catch (err) {
+          currentEntries = readLocalEntries(room);
+          renderPeerQueue(currentEntries);
+          renderLeaderboard([], currentEntries);
           setStatus("Idle", `Sync failed: ${err.message || "network error"}`, "err");
         }
       }
@@ -340,7 +458,10 @@
           if (!res.ok || data.ok === false) {
             throw new Error(data.error || `HTTP ${res.status}`);
           }
-          renderLeaderboard(data.players || []);
+          currentEntries = [];
+          writeLocalEntries(room, []);
+          renderPeerQueue([]);
+          renderLeaderboard(data.players || [], []);
           setStatus(`Live: ${Number(data.photoCount ?? 0)} photos`, `Room ${data.room || room} reset.`, "ok");
         } catch (err) {
           setStatus("Reset failed", err.message || "Request failed", "err");
@@ -354,8 +475,7 @@
         el.questionWrap.style.display = el.judgeAction.value === "judge_trivia" ? "grid" : "none";
       }
 
-      async function submitJudge(event) {
-        event.preventDefault();
+      async function submitEntry({ useAi }) {
         saveConfig();
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
@@ -368,41 +488,114 @@
 
         if (!player || !answer) return;
 
+        const entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          player,
+          action,
+          questionId,
+          questionText,
+          answer,
+          aiScore: null,
+          votes: []
+        };
+
         if (el.judgeBtn) el.judgeBtn.disabled = true;
-        if (el.judgeOutput) el.judgeOutput.textContent = "Judging with Gemini...";
+        if (el.postOnlyBtn) el.postOnlyBtn.disabled = true;
+        if (el.judgeOutput) el.judgeOutput.textContent = useAi ? "Judging with Gemini..." : "Posted to Peer Judging Queue.";
 
         try {
-          const res = await fetch(`${base}/`, {
+          if (useAi) {
+            const res = await fetch(`${base}/`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Game-Pass": pass
+              },
+              body: JSON.stringify({
+                action,
+                room,
+                player,
+                questionId,
+                questionText,
+                answer,
+                pass
+              })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.ok === false) {
+              throw new Error(data.error || `HTTP ${res.status}`);
+            }
+            entry.aiScore = data.score ?? null;
+            if (el.judgeOutput) {
+              el.judgeOutput.textContent = `AI Score: ${data.score ?? 0}\n${data.comment || ""}`.trim();
+            }
+          }
+
+          currentEntries = [...readLocalEntries(room), entry];
+          writeLocalEntries(room, currentEntries);
+          renderPeerQueue(currentEntries);
+          if (el.answerText) el.answerText.value = "";
+          if (useAi) await syncRoom();
+        } catch (err) {
+          currentEntries = [...readLocalEntries(room), entry];
+          writeLocalEntries(room, currentEntries);
+          renderPeerQueue(currentEntries);
+          if (el.judgeOutput) {
+            el.judgeOutput.textContent = `Error: ${err.message || "Request failed"} (saved locally for peer voting)`;
+          }
+        } finally {
+          if (el.judgeBtn) el.judgeBtn.disabled = false;
+          if (el.postOnlyBtn) el.postOnlyBtn.disabled = false;
+        }
+      }
+
+      async function handlePeerVoteClick(event) {
+        const btn = event.target.closest(".cast-vote-btn");
+        if (!btn) return;
+        const card = btn.closest(".entry");
+        const entryId = card?.dataset.entryId;
+        const points = Number(card?.querySelector(".vote-points")?.value || 3);
+        const note = String(card?.querySelector(".vote-note")?.value || "").trim();
+        const voter = String(el.voterName?.value || "").trim() || "Guest";
+
+        const entry = currentEntries.find((e) => e.id === entryId);
+        if (!entry) return;
+        if (voter.toLowerCase() === String(entry.player || "").toLowerCase()) {
+          if (el.judgeOutput) el.judgeOutput.textContent = "You can't judge your own entry.";
+          return;
+        }
+
+        saveConfig();
+        entry.votes = Array.isArray(entry.votes) ? entry.votes : [];
+        entry.votes = entry.votes.filter((v) => String(v.voter || "").toLowerCase() !== voter.toLowerCase());
+        entry.votes.push({ voter, points, note });
+
+        const room = cleanRoom(el.roomCode?.value);
+        writeLocalEntries(room, currentEntries);
+        renderPeerQueue(currentEntries);
+
+        try {
+          const base = cleanUrl(el.workerUrl?.value);
+          const pass = String(el.gamePass?.value || "");
+          await fetch(`${base}/`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               "X-Game-Pass": pass
             },
             body: JSON.stringify({
-              action,
+              action: "cast_vote",
               room,
-              player,
-              questionId,
-              questionText,
-              answer,
-              pass
+              entryId,
+              targetPlayer: entry.player,
+              voter,
+              points,
+              note
             })
           });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) {
-            throw new Error(data.error || `HTTP ${res.status}`);
-          }
-          renderLeaderboard(data.players || []);
-          if (el.judgeOutput) {
-            el.judgeOutput.textContent = `Score: ${data.score ?? 0}\n${data.comment || ""}`.trim();
-          }
-          if (el.answerText) el.answerText.value = "";
-          await syncRoom();
-        } catch (err) {
-          if (el.judgeOutput) el.judgeOutput.textContent = `Error: ${err.message || "Request failed"}`;
-        } finally {
-          if (el.judgeBtn) el.judgeBtn.disabled = false;
-        }
+        } catch {}
+
+        await syncRoom();
       }
 
       loadConfig();
@@ -415,7 +608,12 @@
       });
       el.resetRoomBtn?.addEventListener("click", resetRoom);
       el.judgeAction?.addEventListener("change", toggleQuestionSelect);
-      el.judgeForm?.addEventListener("submit", submitJudge);
+      el.judgeForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        submitEntry({ useAi: true });
+      });
+      el.postOnlyBtn?.addEventListener("click", () => submitEntry({ useAi: false }));
+      el.peerQueue?.addEventListener("click", handlePeerVoteClick);
 
       syncRoom();
     })();
