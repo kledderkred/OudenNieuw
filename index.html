@@ -80,6 +80,17 @@
       color: var(--text);
       font: inherit;
     }
+    input:disabled, select:disabled { opacity: 0.72; }
+    .player-locked-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     button {
       padding: 10px 14px;
@@ -275,10 +286,19 @@
       <section id="submitCard" class="card">
         <h2>Submit Entry</h2>
         <form id="entryForm" autocomplete="off" style="display:grid;gap:10px;">
-          <label for="playerName">
-            Player Name (also used for peer voting &amp; your 1 question)
-            <input id="playerName" name="playerName" type="text" autocomplete="off" placeholder="e.g. Joost" required />
-          </label>
+          <div id="playerSetupWrap">
+            <label for="playerName">
+              Player Name (locked after first save)
+              <input id="playerName" name="playerName" type="text" autocomplete="off" placeholder="e.g. Joost" required />
+            </label>
+          </div>
+          <div id="playerLockedWrap" class="player-locked-box" hidden>
+            <div>
+              <div class="detail">Locked player</div>
+              <strong id="lockedPlayerLabel">—</strong>
+            </div>
+            <button type="button" id="switchPlayerBtn" class="ghost">Switch</button>
+          </div>
           <label for="entryAction">
             Challenge Type (locked to active round)
             <select id="entryAction" name="entryAction" disabled>
@@ -398,6 +418,10 @@
         gamePass: document.getElementById("gamePass"),
         resetRoomBtn: document.getElementById("resetRoomBtn"),
         submitBtn: document.getElementById("submitBtn"),
+        playerSetupWrap: document.getElementById("playerSetupWrap"),
+        playerLockedWrap: document.getElementById("playerLockedWrap"),
+        lockedPlayerLabel: document.getElementById("lockedPlayerLabel"),
+        switchPlayerBtn: document.getElementById("switchPlayerBtn"),
         playerName: document.getElementById("playerName"),
         votingAsLabel: document.getElementById("votingAsLabel"),
         ownEntriesHiddenNote: document.getElementById("ownEntriesHiddenNote"),
@@ -417,6 +441,7 @@
 
       let currentRound = 1;
       let isEnded = false;
+      let playerLocked = false;
       let currentPlayers = [];
       let currentEntries = [];
       let currentQuestions = [];
@@ -430,6 +455,10 @@
         return String(raw || "NY2027").trim().toUpperCase() || "NY2027";
       }
 
+      function playerStorageKey(room = cleanRoom(el.roomCode?.value)) {
+        return `ricardis_player_name_${room}`;
+      }
+
       function escapeHtml(str) {
         return String(str || "")
           .replace(/&/g, "&amp;")
@@ -440,6 +469,37 @@
 
       function normalizedPlayerName() {
         return String(el.playerName?.value || "").trim().toLowerCase();
+      }
+
+      function syncPlayerLockUI() {
+        const name = String(el.playerName?.value || "").trim();
+        const locked = Boolean(playerLocked && name);
+        if (el.playerSetupWrap) el.playerSetupWrap.hidden = locked;
+        if (el.playerLockedWrap) el.playerLockedWrap.hidden = !locked;
+        if (el.lockedPlayerLabel) el.lockedPlayerLabel.textContent = name || "—";
+        if (el.votingAsLabel) el.votingAsLabel.textContent = name || "—";
+      }
+
+      function lockPlayerName(name) {
+        const clean = String(name || "").trim();
+        if (!clean) return;
+        if (el.playerName) el.playerName.value = clean;
+        playerLocked = true;
+        try {
+          localStorage.setItem(playerStorageKey(), clean);
+        } catch {}
+        syncPlayerLockUI();
+        renderPeerQueue(currentEntries);
+        renderMyAnswers(currentEntries);
+      }
+
+      function unlockPlayerName() {
+        playerLocked = false;
+        try {
+          localStorage.removeItem(playerStorageKey());
+        } catch {}
+        syncPlayerLockUI();
+        el.playerName?.focus();
       }
 
       function isOwnEntry(entry) {
@@ -586,8 +646,7 @@
       }
 
       function updateVotingAsLabel() {
-        const name = String(el.playerName?.value || "").trim();
-        if (el.votingAsLabel) el.votingAsLabel.textContent = name || "—";
+        syncPlayerLockUI();
         renderPeerQueue(currentEntries);
         renderMyAnswers(currentEntries);
       }
@@ -599,8 +658,7 @@
             roomCode: cleanRoom(el.roomCode?.value),
             hostName: String(el.hostName?.value || "Derk").trim(),
             playerCount: Number(el.playerCount?.value || 10),
-            gamePass: String(el.gamePass?.value || ""),
-            playerName: String(el.playerName?.value || "").trim()
+            gamePass: String(el.gamePass?.value || "")
           }));
         } catch {}
       }
@@ -608,13 +666,18 @@
       function loadConfig() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-          if (!saved) return;
-          if (saved.workerUrl && el.workerUrl) el.workerUrl.value = saved.workerUrl;
-          if (saved.roomCode && el.roomCode) el.roomCode.value = saved.roomCode;
-          if (saved.hostName && el.hostName) el.hostName.value = saved.hostName;
-          if (saved.playerCount && el.playerCount) el.playerCount.value = saved.playerCount;
-          if (saved.gamePass && el.gamePass) el.gamePass.value = saved.gamePass;
-          if (saved.playerName && el.playerName) el.playerName.value = saved.playerName;
+          if (saved) {
+            if (saved.workerUrl && el.workerUrl) el.workerUrl.value = saved.workerUrl;
+            if (saved.roomCode && el.roomCode) el.roomCode.value = saved.roomCode;
+            if (saved.hostName && el.hostName) el.hostName.value = saved.hostName;
+            if (saved.playerCount && el.playerCount) el.playerCount.value = saved.playerCount;
+            if (saved.gamePass && el.gamePass) el.gamePass.value = saved.gamePass;
+          }
+          const lockedName = String(localStorage.getItem(playerStorageKey()) || "").trim();
+          if (lockedName && el.playerName) {
+            el.playerName.value = lockedName;
+            playerLocked = true;
+          }
         } catch {}
         updateVotingAsLabel();
       }
@@ -852,6 +915,8 @@
         const author = String(el.playerName?.value || "").trim();
         const text = String(el.poolQuestionInput?.value || "").trim();
         if (!author || !text) return;
+        lockPlayerName(author);
+
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
 
@@ -887,6 +952,7 @@
         const answer = String(el.answerText?.value || "").trim();
         const questionId = el.questionId?.value || "q1";
         if (!player || !answer) return;
+        lockPlayerName(player);
 
         const poolItem = currentQuestions.find((q) => q.id === questionId);
         const questionText = entryAction === "judge_round2"
@@ -924,6 +990,7 @@
         const note = String(card?.querySelector(".vote-note")?.value || "").trim();
         const voter = String(el.playerName?.value || "").trim();
         if (!entryId || !voter) return;
+        lockPlayerName(voter);
 
         const entry = currentEntries.find((e) => e.id === entryId);
         if (entry && voter.toLowerCase() === String(entry.player || "").trim().toLowerCase()) {
@@ -963,7 +1030,7 @@
       el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, false));
       el.openNextRoundBtn?.addEventListener("click", () => hostAction("advance_round"));
       el.endSessionBtn?.addEventListener("click", () => hostAction("end_session"));
-      el.playerName?.addEventListener("input", updateVotingAsLabel);
+      el.switchPlayerBtn?.addEventListener("click", unlockPlayerName);
       el.hostForm?.addEventListener("submit", (e) => {
         e.preventDefault();
         saveConfig();
