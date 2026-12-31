@@ -771,15 +771,22 @@
       }
 
       function syncAlreadyAnsweredUI() {
-        const lockedForQuestion = currentPhase === "judging" || hasAnsweredCurrentQuestion();
+        const judgingLocked = currentPhase === "judging";
+        const lockedForQuestion = judgingLocked || hasAnsweredCurrentQuestion();
         if (el.submitBtn) {
           el.submitBtn.disabled = isBusy || lockedForQuestion;
-          el.submitBtn.textContent = currentPhase === "judging"
-            ? "Locked (Judging)"
+          el.submitBtn.textContent = judgingLocked
+            ? "Submissions Locked (Judging)"
             : (hasAnsweredCurrentQuestion() ? "Already Answered" : "Post Entry");
         }
         if (el.answerText) {
           el.answerText.disabled = lockedForQuestion;
+        }
+        if (el.submitQuestionBtn) {
+          el.submitQuestionBtn.disabled = isBusy || judgingLocked;
+        }
+        if (el.poolQuestionInput) {
+          el.poolQuestionInput.disabled = judgingLocked;
         }
       }
 
@@ -1014,7 +1021,7 @@
       function syncRoundAndFinaleUI() {
         const isJudging = !isEnded && currentPhase === "judging";
         const isBakRound = !isEnded && (currentPhase === "bak" || currentRound === 4);
-        const isPhotoUploadOpen = !isEnded && !isJudging && !isBakRound && currentRound <= 3;
+        const isPhotoUploadOpen = !isEnded && !isBakRound && currentRound <= 3;
         const isCaptionJudgingOpen = !isEnded && !isJudging && !isBakRound && currentRound === 3;
         const isPhotoOnlySubmitRound = !isEnded && !isJudging && !isBakRound && currentRound === 3;
         const expectedAction = ROUND_ACTIONS[currentRound] || "judge_trivia";
@@ -1065,9 +1072,10 @@
         }
         if (el.endSessionBtn) el.endSessionBtn.disabled = isBusy || isEnded;
 
-        if (el.submitCard) el.submitCard.hidden = isEnded || isJudging;
+        // Keep Submit Entry and Question Pool visible during answering & judging; hide only at end or Bak
+        if (el.submitCard) el.submitCard.hidden = isEnded || isBakRound;
         if (el.photoRoundCard) el.photoRoundCard.hidden = !isPhotoUploadOpen;
-        if (el.poolCard) el.poolCard.hidden = isEnded || isJudging || isPhotoOnlySubmitRound || isBakRound;
+        if (el.poolCard) el.poolCard.hidden = isEnded || isPhotoOnlySubmitRound || isBakRound;
         if (el.queueCard) el.queueCard.hidden = isEnded || isBakRound;
         if (el.myAnswersCard) el.myAnswersCard.hidden = isEnded;
 
@@ -1382,7 +1390,7 @@
         if (currentPhase !== "judging") {
           if (el.judgingBanner) el.judgingBanner.hidden = true;
           if (el.ownEntriesHiddenNote) el.ownEntriesHiddenNote.textContent = "";
-          el.peerQueue.innerHTML = '<div class="detail">Peer judging starts after the question rounds, before Round 4 Bak.</div>';
+          el.peerQueue.innerHTML = '<div class="detail">Judging starts after the question rounds, before Round 4 Bak.</div>';
           return;
         }
 
@@ -1579,7 +1587,7 @@
 
       async function uploadPhoto(event) {
         event.preventDefault();
-        if (isEnded || currentPhase === "judging" || currentRound > 3) {
+        if (isEnded || currentRound > 3) {
           if (el.activityLog) el.activityLog.textContent = "Photo uploads are closed.";
           return;
         }
