@@ -1,120 +1,128 @@
 <!doctype html>
 <html lang="en">
-  <style>
-  :root {
-    --bg-blue: #0f2942;
-    --card-blue: #163a5f;
-    --card-border: #2b6cb0;
-    --text-light: #f0f7ff;
-    --muted-blue: #bdd7f1;
-    --accent-blue: #2563eb;
-    --accent-blue-hover: #1d4ed8;
-  }
-
-  body {
-    background: linear-gradient(180deg, #0b1f33 0%, var(--bg-blue) 100%);
-    color: var(--text-light);
-  }
-
-  /* Targets the top host/login card and scoreboard cards */
-  .card,
-  .panel,
-  .box,
-  section,
-  form {
-    background-color: var(--card-blue);
-    border-color: var(--card-border);
-  }
-
-  input,
-  select,
-  textarea {
-    background-color: #0d233a;
-    color: var(--text-light);
-    border: 1px solid #3b82f6;
-  }
-
-  input::placeholder {
-    color: var(--muted-blue);
-    opacity: 0.75;
-  }
-
-  button,
-  .btn {
-    background-color: var(--accent-blue);
-    color: #ffffff;
-    border: 1px solid #3b82f6;
-  }
-
-  button:hover,
-  .btn:hover {
-    background-color: var(--accent-blue-hover);
-  }
-</style>
 <head>
-  <link rel="icon" href="data:,">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>New Year & Ricardis Party Game</title>
+  <title>New Year &amp; Ricardis Party Game — Café De Blauwe Tak</title>
+  <link rel="icon" href="data:," />
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
-    .card { border: 1px solid #ddd; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
-    button { padding: 0.55rem 0.9rem; border-radius: 8px; border: 0; background: #111; color: #fff; cursor: pointer; }
-    button.secondary { background: #e5e5e5; color: #111; }
-    input, textarea { width: 100%; box-sizing: border-box; margin: 0.35rem 0 0.75rem; padding: 0.5rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; }
-    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; align-items: end; margin-top: 0.75rem; }
-    .podium-slot { border: 1px solid #ddd; border-radius: 12px; padding: 0.9rem; text-align: center; background: #fafafa; }
-    .podium-1 { border-color: #111; background: #fff7d6; padding-top: 1.4rem; }
-    .podium-2 { padding-top: 1.05rem; }
-    img.thumb { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; }
-    .pill { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; background: #f0f0f0; font-size: 0.85rem; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: 0.45rem; border-bottom: 1px solid #eee; }
-    .hidden { display: none; }
-  </style>
-</head>
-<body>
-  <h1>New Year &amp; Ricardis Party Game</h1>
+    :root {
+      --bg-top: #091a2c;
+      --bg-bottom: #102d4c;
+      --card: #15395f;
+      --card-border: #2c6296;
+      --input-bg: #0c2238;
+      --text: #eef6ff;
+      --muted: #b8d3ee;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --pill-bg: #0e2842;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
 
-  <div class="card">
-    <div class="grid">
-      <div><label>Room Code</label><input id="roomCode" placeholder="NY2027" /></div>
-      <div><label>Your Name</label><input id="playerName" placeholder="e.g. Sam" /></div>
-      <div><label>Players in Room (5–20)</label><input id="playerCount" type="number" min="5" max="20" value="10" /></div>
-    </div>
-    <details>
-      <summary>Host / Link Settings (auto-filled from invite link)</summary>
-      <div class="grid" style="margin-top:0.5rem;">
-        <div><label>Worker URL</label><input id="workerUrl" placeholder="https://your-worker.workers.dev" /></div>
-        <div><label>Room Pass</label><input id="gamePass" type="password" autocomplete="off" /></div>
-      </div>
-    </details>
-    <div style="margin-top:0.6rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-      <button id="copyInviteBtn" type="button" class="secondary">Copy Join Link</button>
-      <button id="resetRoomBtn" type="button" class="secondary">Reset Room</button>
-      <span id="inviteStatus" class="pill">Syncing...</span>
-    </div>
-  </div>
+    * { box-sizing: border-box; }
 
-  <div class="card hidden" id="podiumCard">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-      <strong>Final Podium</strong>
-      <button id="hidePodiumBtn" type="button" class="secondary">Hide</button>
-    </div>
-    <div class="podium" id="podiumSlots"></div>
-  </div>
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
 
-  <div class="card" id="scoreboardCard">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-      <strong>Merged Scoreboard (Round <span id="roundLabel">1</span> of 3)</strong>
-      <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-        <button id="prevRoundBtn" type="button" class="secondary">Host: Prev Round</button>
-        <button id="nextRoundBtn" type="button">Host: Next Round</button>
-        <button id="showPodiumBtn" type="button" class="secondary">Show Podium</button>
-      </div>
-    </div>
-    <table style="margin-top:0.6rem;">
-      <thead>
-        <tr><th>Player</th><th>R1 (scaled)</th><th>R2 (0-100)</th><th>R3 (0-50)</th><th>Total</th></tr>
-      </thead>
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #3b82f6;
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+
+    input::placeholder {
+      color: rgba(184, 211, 238, 0.65);
+    }
+
+    details {
+      margin-top: 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #4f8df9;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #1e4976; }
+    button.active { background: #0f172a; border-color: #93c5fd; }
+
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid
