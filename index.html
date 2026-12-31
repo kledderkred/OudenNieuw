@@ -3,233 +3,193 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>New Year &amp; Ricardis Party Game — Café De Blauwe Tak</title>
-  <link rel="icon" href="data:," />
+  <title>Ricardishof · Café De Blauwe Tak</title>
   <style>
     :root {
-      --bg-top: #091a2c;
-      --bg-bottom: #102d4c;
-      --card: #15395f;
-      --card-border: #2c6296;
-      --input-bg: #0c2238;
+      --bg: #07192d;
+      --panel: #0e2a4a;
+      --panel-2: #133760;
       --text: #eef6ff;
-      --muted: #b8d3ee;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --pill-bg: #0e2842;
+      --muted: #9bc0e6;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
       --ok: #34d399;
-      --warn: #fbbf24;
-      --err: #f87171;
+      --err: #fb7185;
+      --border: rgba(148, 203, 255, 0.22);
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      padding: 24px 16px 48px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background: radial-gradient(circle at top, #123863 0%, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
+      padding: 24px 16px 64px;
     }
-
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    h1 {
-      margin: 0 0 18px;
-      font-size: 2rem;
-      letter-spacing: -0.02em;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--muted);
-    }
-
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #3b82f6;
-      background: var(--input-bg);
-      color: var(--text);
-      font-size: 0.98rem;
-    }
-
-    input::placeholder {
-      color: rgba(184, 211, 238, 0.65);
-    }
-
-    details {
-      margin-top: 14px;
-    }
-
-    summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--text);
-      user-select: none;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    button {
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 1px solid #4f8df9;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:hover { background: var(--accent-hover); }
-    button.secondary { background: #1e4976; }
-    button.active { background: #0f172a; border-color: #93c5fd; }
-
-    .pill {
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      border: 1px solid var(--card-border);
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .pill.ok { color: var(--ok); border-color: var(--ok); }
-    .pill.warn { color: var(--warn); border-color: var(--warn); }
-    .pill.err { color: var(--err); border-color: var(--err); }
-
-    .scoreboard-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
     }
-
-    table {
+    h1 { margin: 0; font-size: 1.4rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .status-box { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .pill.ok { border-color: rgba(52, 211, 153, 0.6); color: var(--ok); }
+    .pill.err { border-color: rgba(251, 113, 133, 0.6); color: var(--err); }
+    .detail { color: var(--muted); font-size: 0.82rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    section.card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    h2 { margin: 0; font-size: 1.05rem; }
+    label { display: grid; gap: 5px; font-size: 0.85rem; color: var(--muted); }
+    input, select, textarea {
       width: 100%;
-      border-collapse: collapse;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
     }
-
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid rgba(184, 211, 238, 0.2);
+    .row { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
     }
-
-    th { color: var(--muted); font-size: 0.9rem; }
-
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #041526;
+      border: none;
+    }
+    button.danger {
+      background: rgba(251, 113, 133, 0.16);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #fecdd3;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     .log {
-      margin-top: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
       font-size: 0.85rem;
+      white-space: pre-wrap;
+      min-height: 64px;
       color: var(--muted);
-      min-height: 1.2em;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>New Year &amp; Ricardis Party Game</h1>
+    <header>
+      <div>
+        <h1>Ricardishof · Café De Blauwe Tak</h1>
+        <div class="sub">New Year Party Judge &amp; Room Control</div>
+      </div>
+      <div class="status-box">
+        <div id="statusPill" class="pill">Idle</div>
+        <div id="statusDetail" class="detail">Waiting for sync...</div>
+      </div>
+    </header>
 
-    <section class="card" id="login-card">
-      <form id="hostForm" autocomplete="off">
-        <div class="grid-3">
-          <div>
-            <label for="roomCode">Room Code</label>
-            <input id="roomCode" name="roomCode" type="text" placeholder="NY2027" />
-          </div>
-          <div>
-            <label for="playerName">Your Name</label>
-            <input id="playerName" name="playerName" type="text" placeholder="Derk" />
-          </div>
-          <div>
-            <label for="playerCount">Players in Room (5–20)</label>
+    <div class="grid">
+      <section class="card">
+        <h2>Host &amp; Room Controls</h2>
+        <form id="hostForm" autocomplete="on" style="display:grid;gap:10px;">
+          <label for="workerUrl">
+            Worker URL
+            <input id="workerUrl" name="workerUrl" type="url" value="https://ricardis-party-judge.derksjoerdsma.workers.dev" required />
+          </label>
+          <label for="roomCode">
+            Room Code
+            <input id="roomCode" name="roomCode" type="text" value="NY2027" maxlength="24" required />
+          </label>
+          <label for="hostName">
+            Host Name
+            <input id="hostName" name="hostName" type="text" value="Derk" maxlength="40" />
+          </label>
+          <label for="playerCount">
+            Players (5–20)
             <input id="playerCount" name="playerCount" type="number" min="5" max="20" value="10" />
+          </label>
+          <label for="gamePass">
+            Room Pass (GAME_PASS)
+            <input id="gamePass" name="gamePass" type="password" autocomplete="current-password" placeholder="Enter host pass" />
+          </label>
+          <div class="row">
+            <button type="submit" class="primary">Save &amp; Sync</button>
+            <button type="button" id="resetRoomBtn" class="danger">Reset Room</button>
           </div>
-        </div>
+        </form>
+      </section>
 
-        <details open>
-          <summary>Host / Link Settings (auto-filled from invite link)</summary>
-          <div class="grid-2">
-            <div>
-              <label for="workerUrl">Worker URL</label>
-              <input id="workerUrl" name="workerUrl" type="url"
-                     placeholder="https://ricardis-party-judge.derksjoerdsma.workers.dev" />
-            </div>
-            <div>
-              <label for="gamePass">Room Pass</label>
-              <input id="gamePass" name="gamePass" type="password" autocomplete="off" />
-            </div>
-          </div>
-        </details>
-
-        <div class="actions">
-          <button type="button" id="copyJoinBtn" class="secondary">Copy Join Link</button>
-          <button type="button" id="resetRoomBtn">Reset Room</button>
-          <span id="statusPill" class="pill warn">Idle</span>
-        </div>
-        <div id="statusDetail" class="log"></div>
-      </form>
-    </section>
+      <section class="card">
+        <h2>Judge Entry</h2>
+        <form id="judgeForm" style="display:grid;gap:10px;">
+          <label for="playerName">
+            Player Name
+            <input id="playerName" name="playerName" type="text" placeholder="e.g. Joost" required />
+          </label>
+          <label for="judgeAction">
+            Challenge Type
+            <select id="judgeAction" name="judgeAction">
+              <option value="judge_trivia">Round 1: Ricardis Trivia</option>
+              <option value="judge_new_year_photo">Round 3: New Year Photo Caption</option>
+            </select>
+          </label>
+          <label id="questionWrap" for="questionId">
+            Trivia Question
+            <select id="questionId" name="questionId">
+              <option value="q1">q1 — Café De Blauwe Tak / Ricardishof tradition</option>
+              <option value="q2">q2 — Iconic New Year toast or house rule</option>
+            </select>
+          </label>
+          <label for="answerText">
+            Answer / Caption
+            <textarea id="answerText" name="answerText" rows="3" required placeholder="Type answer or photo caption..."></textarea>
+          </label>
+          <button type="submit" id="judgeBtn" class="primary">Submit &amp; Judge</button>
+        </form>
+        <div id="judgeOutput" class="log">No submissions judged yet.</div>
+      </section>
+    </div>
 
     <section class="card">
-      <div class="scoreboard-head">
-        <strong id="roundLabel">Merged Scoreboard (Round 1 of 3)</strong>
-        <div class="actions" style="margin:0;">
-          <button type="button" id="prevRoundBtn" class="secondary">Host: Prev Round</button>
-          <button type="button" id="nextRoundBtn" class="active">Host: Next Round</button>
-          <button type="button" id="podiumBtn" class="secondary">Show Podium</button>
-        </div>
-      </div>
+      <h2>Leaderboard</h2>
       <table>
         <thead>
-          <tr>
-            <th>Player</th>
-            <th>R1 (scaled)</th>
-            <th>R2 (0-100)</th>
-            <th>R3 (0-50)</th>
-            <th>Total</th>
-          </tr>
+          <tr><th>Player</th><th>R1</th><th>R2</th><th>R3</th><th>Total</th></tr>
         </thead>
-        <tbody id="scoreboardBody">
-          <tr><td colspan="5" style="color:var(--muted);">No players synced yet.</td></tr>
+        <tbody id="leaderboardBody">
+          <tr><td colspan="5">No scores yet.</td></tr>
         </tbody>
       </table>
     </section>
@@ -237,39 +197,216 @@
 
   <script>
     (() => {
-      const qs = new URLSearchParams(location.search);
-      const el = (id) => document.getElementById(id);
-
-      const roomInput = el("roomCode");
-      const nameInput = el("playerName");
-      const countInput = el("playerCount");
-      const workerInput = el("workerUrl");
-      const passInput = el("gamePass");
-      const pill = el("statusPill");
-      const detail = el("statusDetail");
-
+      const STORAGE_KEY = "ricardis_party_config_v1";
       const DEFAULT_WORKER = "https://ricardis-party-judge.derksjoerdsma.workers.dev";
-      roomInput.value = (qs.get("room") || localStorage.getItem("party_room") || "NY2027").trim();
-      nameInput.value = qs.get("name") || localStorage.getItem("party_name") || "";
-      countInput.value = qs.get("players") || localStorage.getItem("party_players") || "10";
-      workerInput.value = cleanUrl(qs.get("worker") || localStorage.getItem("party_worker") || DEFAULT_WORKER);
-      if (qs.get("pass")) passInput.value = qs.get("pass");
 
-      let round = 1;
-      let pollTimer = null;
+      const el = {
+        hostForm: document.getElementById("hostForm"),
+        judgeForm: document.getElementById("judgeForm"),
+        workerUrl: document.getElementById("workerUrl"),
+        roomCode: document.getElementById("roomCode"),
+        hostName: document.getElementById("hostName"),
+        playerCount: document.getElementById("playerCount"),
+        gamePass: document.getElementById("gamePass"),
+        resetRoomBtn: document.getElementById("resetRoomBtn"),
+        judgeBtn: document.getElementById("judgeBtn"),
+        playerName: document.getElementById("playerName"),
+        judgeAction: document.getElementById("judgeAction"),
+        questionWrap: document.getElementById("questionWrap"),
+        questionId: document.getElementById("questionId"),
+        answerText: document.getElementById("answerText"),
+        statusPill: document.getElementById("statusPill"),
+        statusDetail: document.getElementById("statusDetail"),
+        judgeOutput: document.getElementById("judgeOutput"),
+        leaderboardBody: document.getElementById("leaderboardBody")
+      };
 
-      function cleanUrl(u) {
-        return (u || "").trim().replace(/\/+$/, "");
+      function cleanUrl(raw) {
+        return String(raw || DEFAULT_WORKER).trim().replace(/\/+$/, "") || DEFAULT_WORKER;
       }
 
-      function setStatus(text, kind, msg) {
-        pill.textContent = text;
-        pill.className = `pill ${kind || ""}`.trim();
-        if (msg !== undefined) detail.textContent = msg;
+      function cleanRoom(raw) {
+        return String(raw || "NY2027").trim().toUpperCase() || "NY2027";
       }
 
-      function savePrefs() {
-        workerInput.value = cleanUrl(workerInput.value);
-        localStorage.setItem("party_room", roomInput.value.trim() || "NY2027");
-        localStorage.setItem("party_name", nameInput.value.trim());
-        localStorage.setItem("
+      function saveConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            workerUrl: cleanUrl(el.workerUrl?.value),
+            roomCode: cleanRoom(el.roomCode?.value),
+            hostName: String(el.hostName?.value || "Derk").trim(),
+            playerCount: Number(el.playerCount?.value || 10),
+            gamePass: String(el.gamePass?.value || "")
+          }));
+        } catch {}
+      }
+
+      function loadConfig() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!saved) return;
+          if (saved.workerUrl && el.workerUrl) el.workerUrl.value = saved.workerUrl;
+          if (saved.roomCode && el.roomCode) el.roomCode.value = saved.roomCode;
+          if (saved.hostName && el.hostName) el.hostName.value = saved.hostName;
+          if (saved.playerCount && el.playerCount) el.playerCount.value = saved.playerCount;
+          if (saved.gamePass && el.gamePass) el.gamePass.value = saved.gamePass;
+        } catch {}
+      }
+
+      function setStatus(text, detail = "", mode = "") {
+        if (el.statusPill) {
+          el.statusPill.textContent = text;
+          el.statusPill.className = mode ? `pill ${mode}` : "pill";
+        }
+        if (el.statusDetail && detail) {
+          el.statusDetail.textContent = detail;
+        }
+      }
+
+      function renderLeaderboard(players) {
+        if (!el.leaderboardBody) return;
+        if (!Array.isArray(players) || players.length === 0) {
+          el.leaderboardBody.innerHTML = '<tr><td colspan="5">No scores yet.</td></tr>';
+          return;
+        }
+        el.leaderboardBody.innerHTML = players.map((p) => (
+          `<tr><td>${escapeHtml(p.name)}</td><td>${Number(p.r1 || 0)}</td><td>${Number(p.r2 || 0)}</td><td>${Number(p.r3 || 0)}</td><td><strong>${Number(p.total || 0)}</strong></td></tr>`
+        )).join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      async function syncRoom() {
+        const base = cleanUrl(el.workerUrl?.value);
+        const room = cleanRoom(el.roomCode?.value);
+        setStatus("Syncing...", `Checking ${room}`, "");
+        try {
+          const res = await fetch(`${base}/state?room=${encodeURIComponent(room)}`, { cache: "no-store" });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          const count = Number(data.photoCount ?? (Array.isArray(data.photos) ? data.photos.length : 0));
+          renderLeaderboard(data.players || []);
+          setStatus(`Live: ${count} photos`, `Room ${data.room || room} · Round ${data.round || 1}`, "ok");
+        } catch (err) {
+          setStatus("Idle", `Sync failed: ${err.message || "network error"}`, "err");
+        }
+      }
+
+      async function resetRoom() {
+        saveConfig();
+        const base = cleanUrl(el.workerUrl?.value);
+        const room = cleanRoom(el.roomCode?.value);
+        const pass = String(el.gamePass?.value || "");
+        const players = Number(el.playerCount?.value || 10);
+        const hostName = String(el.hostName?.value || "Host").trim();
+
+        if (el.resetRoomBtn) el.resetRoomBtn.disabled = true;
+        setStatus("Resetting...", `Clearing ${room}`, "");
+
+        try {
+          const res = await fetch(`${base}/reset?room=${encodeURIComponent(room)}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Game-Pass": pass
+            },
+            body: JSON.stringify({
+              action: "reset_room",
+              room,
+              players,
+              hostName,
+              pass
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          renderLeaderboard(data.players || []);
+          setStatus(`Live: ${Number(data.photoCount ?? 0)} photos`, `Room ${data.room || room} reset.`, "ok");
+        } catch (err) {
+          setStatus("Reset failed", err.message || "Request failed", "err");
+        } finally {
+          if (el.resetRoomBtn) el.resetRoomBtn.disabled = false;
+        }
+      }
+
+      function toggleQuestionSelect() {
+        if (!el.questionWrap || !el.judgeAction) return;
+        el.questionWrap.style.display = el.judgeAction.value === "judge_trivia" ? "grid" : "none";
+      }
+
+      async function submitJudge(event) {
+        event.preventDefault();
+        saveConfig();
+        const base = cleanUrl(el.workerUrl?.value);
+        const room = cleanRoom(el.roomCode?.value);
+        const pass = String(el.gamePass?.value || "");
+        const action = el.judgeAction?.value || "judge_trivia";
+        const player = String(el.playerName?.value || "").trim();
+        const answer = String(el.answerText?.value || "").trim();
+        const questionId = el.questionId?.value || "q1";
+
+        if (!player || !answer) return;
+
+        if (el.judgeBtn) el.judgeBtn.disabled = true;
+        if (el.judgeOutput) el.judgeOutput.textContent = "Judging with Gemini...";
+
+        try {
+          const res = await fetch(`${base}/`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Game-Pass": pass
+            },
+            body: JSON.stringify({
+              action,
+              room,
+              player,
+              questionId,
+              answer,
+              pass
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          renderLeaderboard(data.players || []);
+          if (el.judgeOutput) {
+            el.judgeOutput.textContent = `Score: ${data.score ?? 0}\n${data.comment || ""}`.trim();
+          }
+          if (el.answerText) el.answerText.value = "";
+          await syncRoom();
+        } catch (err) {
+          if (el.judgeOutput) el.judgeOutput.textContent = `Error: ${err.message || "Request failed"}`;
+        } finally {
+          if (el.judgeBtn) el.judgeBtn.disabled = false;
+        }
+      }
+
+      loadConfig();
+      toggleQuestionSelect();
+
+      el.hostForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        saveConfig();
+        syncRoom();
+      });
+      el.resetRoomBtn?.addEventListener("click", resetRoom);
+      el.judgeAction?.addEventListener("change", toggleQuestionSelect);
+      el.judgeForm?.addEventListener("submit", submitJudge);
+
+      syncRoom();
+    })();
+  </script>
+</body>
+</html>
