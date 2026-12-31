@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>New Year & Ricardis Party Game</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+    button { padding: 0.55rem 0.9rem; border-radius: 8px; border: 0; background: #111; color: #fff; cursor: pointer; }
+    button.secondary { background: #e5e5e5; color: #111; }
+    input, textarea { width: 100%; box-sizing: border-box; margin: 0.35rem 0 0.75rem; padding: 0.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; }
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; align-items: end; margin-top: 0.75rem; }
+    .podium-slot { border: 1px solid #ddd; border-radius: 12px; padding: 0.9rem; text-align: center; background: #fafafa; }
+    .podium-1 { border-color: #111; background: #fff7d6; padding-top: 1.4rem; }
+    .podium-2 { padding-top: 1.05rem; }
+    img.thumb { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; }
+    .pill { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; background: #f0f0f0; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 0.45rem; border-bottom: 1px solid #eee; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>New Year &amp; Ricardis Party Game</h1>
+
+  <div class="card">
+    <div class="grid">
+      <div><label>Room Code</label><input id="roomCode" placeholder="NY2027" /></div>
+      <div><label>Your Name</label><input id="playerName" placeholder="e.g. Sam" /></div>
+      <div><label>Players in Room (5–20)</label><input id="playerCount" type="number" min="5" max="20" value="10" /></div>
+    </div>
+    <details>
+      <summary>Host / Link Settings (auto-filled from invite link)</summary>
+      <div class="grid" style="margin-top:0.5rem;">
+        <div><label>Worker URL</label><input id="workerUrl" placeholder="https://your-worker.workers.dev" /></div>
+        <div><label>Room Pass</label><input id="gamePass" type="password" autocomplete="off" /></div>
+      </div>
+    </details>
+    <div style="margin-top:0.6rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+      <button id="copyInviteBtn" type="button" class="secondary">Copy Join Link</button>
+      <button id="resetRoomBtn" type="button" class="secondary">Reset Room</button>
+      <span id="inviteStatus" class="pill">Syncing...</span>
+    </div>
+  </div>
+
+  <div class="card hidden" id="podiumCard">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+      <strong>Final Podium</strong>
+      <button id="hidePodiumBtn" type="button" class="secondary">Hide</button>
+    </div>
+    <div class="podium" id="podiumSlots"></div>
+  </div>
+
+  <div class="card" id="scoreboardCard">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+      <strong>Merged Scoreboard (Round <span id="roundLabel">1</span> of 3)</strong>
+      <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+        <button id="prevRoundBtn" type="button" class="secondary">Host: Prev Round</button>
+        <button id="nextRoundBtn" type="button">Host: Next Round</button>
+        <button id="showPodiumBtn" type="button" class="secondary">Show Podium</button>
+      </div>
+    </div>
+    <table style="margin-top:0.6rem;">
+      <thead>
+        <tr><th>Player</th><th>R1 (scaled)</th><th>R2 (0-100)</th><th>R3 (0-50)</th><th>Total</th></tr>
+      </thead>
