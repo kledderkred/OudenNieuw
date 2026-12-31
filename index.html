@@ -126,19 +126,19 @@
         <form id="hostForm" autocomplete="on" style="display:grid;gap:10px;">
           <label for="workerUrl">
             Worker URL
-            <input id="workerUrl" name="workerUrl" type="url" value="https://ricardis-party-judge.derksjoerdsma.workers.dev" required />
+            <input id="workerUrl" name="workerUrl" type="url" autocomplete="url" value="https://ricardis-party-judge.derksjoerdsma.workers.dev" required />
           </label>
           <label for="roomCode">
             Room Code
-            <input id="roomCode" name="roomCode" type="text" value="NY2027" maxlength="24" required />
+            <input id="roomCode" name="roomCode" type="text" autocomplete="off" value="NY2027" maxlength="24" required />
           </label>
           <label for="hostName">
             Host Name
-            <input id="hostName" name="hostName" type="text" value="Derk" maxlength="40" />
+            <input id="hostName" name="hostName" type="text" autocomplete="nickname" value="Derk" maxlength="40" />
           </label>
           <label for="playerCount">
             Players (5–20)
-            <input id="playerCount" name="playerCount" type="number" min="5" max="20" value="10" />
+            <input id="playerCount" name="playerCount" type="number" autocomplete="off" min="5" max="20" value="10" />
           </label>
           <label for="gamePass">
             Room Pass (GAME_PASS)
@@ -153,10 +153,10 @@
 
       <section class="card">
         <h2>Judge Entry</h2>
-        <form id="judgeForm" style="display:grid;gap:10px;">
+        <form id="judgeForm" autocomplete="off" style="display:grid;gap:10px;">
           <label for="playerName">
             Player Name
-            <input id="playerName" name="playerName" type="text" placeholder="e.g. Joost" required />
+            <input id="playerName" name="playerName" type="text" autocomplete="off" placeholder="e.g. Joost" required />
           </label>
           <label for="judgeAction">
             Challenge Type
