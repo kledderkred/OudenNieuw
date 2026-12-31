@@ -155,7 +155,10 @@
       <section id="hostCard" class="card" hidden>
         <div class="row" style="justify-content:space-between;">
           <h2>Host &amp; Room Controls</h2>
-          <button type="button" id="lockHostBtn" class="ghost">Hide</button>
+          <div class="row" style="gap:6px;">
+            <button type="button" id="copyGuestLinkBtn" class="ghost">Copy Guest Link</button>
+            <button type="button" id="lockHostBtn" class="ghost">Hide</button>
+          </div>
         </div>
         <form id="hostForm" autocomplete="on" style="display:grid;gap:10px;">
           <label for="workerUrl">
@@ -267,6 +270,7 @@
       const el = {
         cardsGrid: document.getElementById("cardsGrid"),
         hostCard: document.getElementById("hostCard"),
+        copyGuestLinkBtn: document.getElementById("copyGuestLinkBtn"),
         lockHostBtn: document.getElementById("lockHostBtn"),
         hostForm: document.getElementById("hostForm"),
         entryForm: document.getElementById("entryForm"),
@@ -313,6 +317,33 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      function buildGuestLink() {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("host");
+        const room = cleanRoom(el.roomCode?.value);
+        url.searchParams.set("room", room);
+        return url.toString();
+      }
+
+      async function copyGuestLink() {
+        const link = buildGuestLink();
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(link);
+          } else {
+            window.prompt("Copy guest link:", link);
+          }
+          if (el.copyGuestLinkBtn) {
+            const orig = el.copyGuestLinkBtn.textContent;
+            el.copyGuestLinkBtn.textContent = "Copied!";
+            setTimeout(() => { el.copyGuestLinkBtn.textContent = orig; }, 1600);
+          }
+          if (el.activityLog) el.activityLog.textContent = `Copied guest link: ${link}`;
+        } catch {
+          window.prompt("Copy guest link:", link);
+        }
       }
 
       function populateQuestionSelect() {
@@ -689,6 +720,7 @@
       applyUrlParams();
       toggleQuestionSelect();
 
+      el.copyGuestLinkBtn?.addEventListener("click", copyGuestLink);
       el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, false));
       el.playerName?.addEventListener("input", updateVotingAsLabel);
       el.hostForm?.addEventListener("submit", (e) => {
