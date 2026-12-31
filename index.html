@@ -80,7 +80,7 @@
       color: var(--text);
       font: inherit;
     }
-    input:disabled, select:disabled { opacity: 0.72; }
+    input:disabled, select:disabled, textarea:disabled { opacity: 0.72; }
     .player-locked-box {
       display: flex;
       justify-content: space-between;
@@ -350,6 +350,7 @@
               <div class="detail">Locked player</div>
               <strong id="lockedPlayerLabel">—</strong>
             </div>
+            <button type="button" id="changeNameBtn" class="ghost">Change</button>
           </div>
           <label for="entryAction">
             Challenge Type (locked to active round)
@@ -588,6 +589,7 @@
         playerSetupWrap: document.getElementById("playerSetupWrap"),
         playerLockedWrap: document.getElementById("playerLockedWrap"),
         lockedPlayerLabel: document.getElementById("lockedPlayerLabel"),
+        changeNameBtn: document.getElementById("changeNameBtn"),
         playerName: document.getElementById("playerName"),
         votingAsLabel: document.getElementById("votingAsLabel"),
         ownEntriesHiddenNote: document.getElementById("ownEntriesHiddenNote"),
@@ -667,10 +669,18 @@
         if (el.votingAsLabel) el.votingAsLabel.textContent = name || "—";
       }
 
+      function unlockPlayerName() {
+        playerLocked = false;
+        try { localStorage.removeItem(playerStorageKey()); } catch {}
+        syncPlayerLockUI();
+        el.playerName?.focus();
+      }
+
       async function registerPlayerName(name) {
         const clean = String(name || "").trim();
         if (!clean) return;
         const alreadyLocked = playerLocked && normName(el.playerName?.value) === normName(clean);
+        const sessionAtStart = currentSessionId;
         if (el.playerName) el.playerName.value = clean;
         playerLocked = true;
         try {
@@ -678,6 +688,7 @@
           if (currentSessionId) localStorage.setItem(sessionStorageKey(), currentSessionId);
         } catch {}
         syncPlayerLockUI();
+        syncAlreadyAnsweredUI();
         populateBakTargetSelects();
         populateSpotlightSelect();
         renderSpotlightUI();
@@ -695,8 +706,39 @@
               body: JSON.stringify({ action: "join_room", room, player: clean })
             });
             const data = await res.json().catch(() => ({}));
-            if (res.ok && data.ok !== false) applyRoomState(data, room);
+            if (res.ok && data.ok !== false) {
+              applyRoomState(data, room);
+              if (currentSessionId && sessionAtStart && currentSessionId !== sessionAtStart) {
+                unlockPlayerName();
+              }
+            }
           } catch {}
+        }
+      }
+
+      function hasAnsweredCurrentQuestion() {
+        const me = normalizedPlayerName();
+        if (!me) return false;
+        const expectedAction = ROUND_ACTIONS[currentRound] || "judge_trivia";
+        if (expectedAction !== "judge_trivia" && expectedAction !== "judge_round2") return false;
+        const qid = String(el.questionId?.value || "");
+        if (!qid) return false;
+        return currentEntries.some(
+          (e) =>
+            e.action === expectedAction &&
+            String(e.questionId || "") === qid &&
+            normName(e.player) === me
+        );
+      }
+
+      function syncAlreadyAnsweredUI() {
+        const lockedForQuestion = hasAnsweredCurrentQuestion();
+        if (el.submitBtn) {
+          el.submitBtn.disabled = isBusy || lockedForQuestion;
+          el.submitBtn.textContent = lockedForQuestion ? "Already Answered" : "Post Entry";
+        }
+        if (el.answerText) {
+          el.answerText.disabled = lockedForQuestion;
         }
       }
 
@@ -946,6 +988,7 @@
         if (el.queueCard) el.queueCard.hidden = isEnded || isPhotoOnlySubmitRound;
         if (el.myAnswersCard) el.myAnswersCard.hidden = isEnded;
 
+        syncAlreadyAnsweredUI();
         renderSpotlightUI();
 
         const topLeader = currentPlayers[0];
@@ -1646,6 +1689,11 @@
       async function submitEntry(event) {
         event.preventDefault();
         if (isEnded || currentRound === 3) return;
+        if (hasAnsweredCurrentQuestion()) {
+          if (el.activityLog) el.activityLog.textContent = "You have already submitted an answer for this question.";
+          syncAlreadyAnsweredUI();
+          return;
+        }
         saveConfig();
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
@@ -1687,7 +1735,7 @@
           if (el.activityLog) el.activityLog.textContent = `Error: ${err.message || "Request failed"}`;
         } finally {
           isBusy = false;
-          if (el.submitBtn) el.submitBtn.disabled = false;
+          syncAlreadyAnsweredUI();
         }
       }
 
@@ -1736,6 +1784,8 @@
       applyUrlParams();
       syncRoundAndFinaleUI();
 
+      el.changeNameBtn?.addEventListener("click", unlockPlayerName);
+      el.questionId?.addEventListener("change", syncAlreadyAnsweredUI);
       el.copyGuestLinkBtn?.addEventListener("click", copyGuestLink);
       el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, false));
       el.openNextRoundBtn?.addEventListener("click", () => hostAction("advance_round"));
