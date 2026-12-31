@@ -248,6 +248,14 @@
       flex-wrap: wrap;
       gap: 10px;
     }
+    .spotlight-box {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
@@ -290,6 +298,15 @@
         <div class="row">
           <button type="button" id="openNextRoundBtn" class="primary">Open Round 2</button>
           <button type="button" id="endSessionBtn" class="gold-btn">End Session &amp; Show Winner</button>
+        </div>
+        <div class="row" style="align-items:flex-end;">
+          <label for="spotlightPlayerSelect" style="flex:1;min-width:190px;">
+            Round 3 Spotlight Player
+            <select id="spotlightPlayerSelect">
+              <option value="">None (off)</option>
+            </select>
+          </label>
+          <button type="button" id="setSpotlightBtn">Set Spotlight</button>
         </div>
         <form id="hostForm" autocomplete="on" style="display:grid;gap:10px;">
           <label for="workerUrl">
@@ -414,6 +431,19 @@
         </div>
         <div id="photoCountLabel" class="detail">0 photos</div>
       </div>
+
+      <div id="spotlightBox" class="spotlight-box" hidden>
+        <div id="spotlightIntro" class="detail" style="color:var(--accent-2);font-weight:600;"></div>
+        <div id="spotlightSpeechDisplay" class="entry-answer" hidden></div>
+        <form id="spotlightForm" style="display:grid;gap:8px;" hidden>
+          <label for="spotlightText">
+            Tell us something you want to tell
+            <textarea id="spotlightText" rows="3" maxlength="800" required placeholder="Share your story..."></textarea>
+          </label>
+          <button type="submit" id="spotlightSubmitBtn" class="primary">Share With Everyone</button>
+        </form>
+      </div>
+
       <form id="photoUploadForm" class="row">
         <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" style="flex:1;min-width:220px;" required />
         <button type="submit" id="uploadPhotoBtn" class="primary">Upload Photo</button>
@@ -496,6 +526,8 @@
       const el = {
         cardsGrid: document.getElementById("cardsGrid"),
         hostCard: document.getElementById("hostCard"),
+        spotlightPlayerSelect: document.getElementById("spotlightPlayerSelect"),
+        setSpotlightBtn: document.getElementById("setSpotlightBtn"),
         submitCard: document.getElementById("submitCard"),
         textEntryFields: document.getElementById("textEntryFields"),
         bakRoundCard: document.getElementById("bakRoundCard"),
@@ -517,6 +549,12 @@
         photoRoundCard: document.getElementById("photoRoundCard"),
         photoRoundTitle: document.getElementById("photoRoundTitle"),
         photoRoundHint: document.getElementById("photoRoundHint"),
+        spotlightBox: document.getElementById("spotlightBox"),
+        spotlightIntro: document.getElementById("spotlightIntro"),
+        spotlightSpeechDisplay: document.getElementById("spotlightSpeechDisplay"),
+        spotlightForm: document.getElementById("spotlightForm"),
+        spotlightText: document.getElementById("spotlightText"),
+        spotlightSubmitBtn: document.getElementById("spotlightSubmitBtn"),
         photoUploadForm: document.getElementById("photoUploadForm"),
         photoFileInput: document.getElementById("photoFileInput"),
         uploadPhotoBtn: document.getElementById("uploadPhotoBtn"),
@@ -583,6 +621,8 @@
       let currentBakTiedPlayers = [];
       let currentBakWasTie = false;
       let currentBakPerformances = [];
+      let currentSpotlightPlayer = "";
+      let currentSpotlightSpeech = null;
       let isBusy = false;
 
       function cleanUrl(raw) {
@@ -631,6 +671,8 @@
         try { localStorage.setItem(playerStorageKey(), clean); } catch {}
         syncPlayerLockUI();
         populateBakTargetSelects();
+        populateSpotlightSelect();
+        renderSpotlightUI();
         renderPeerQueue(currentEntries);
         renderMyAnswers(currentEntries);
         renderPhotoGallery();
@@ -647,6 +689,108 @@
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.ok !== false) applyRoomState(data, room);
           } catch {}
+        }
+      }
+
+      function populateSpotlightSelect() {
+        if (!el.spotlightPlayerSelect) return;
+        const names = Array.from(new Set([
+          ...currentConnectedPlayers,
+          ...currentPlayers.map((p) => p.name)
+        ])).filter(Boolean);
+        const options = ['<option value="">None (off)</option>'].concat(
+          names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
+        );
+        el.spotlightPlayerSelect.innerHTML = options.join("");
+        if (currentSpotlightPlayer) {
+          const match = names.find((n) => normName(n) === normName(currentSpotlightPlayer));
+          if (match) el.spotlightPlayerSelect.value = match;
+        }
+      }
+
+      function renderSpotlightUI() {
+        const isPhotoRound = !isEnded && currentRound === 3;
+        const selected = String(currentSpotlightPlayer || "").trim();
+        const me = normalizedPlayerName();
+        const isSelectedPlayer = Boolean(selected && me && normName(selected) === me);
+        const speechText = String(currentSpotlightSpeech?.text || "").trim();
+
+        if (el.spotlightBox) el.spotlightBox.hidden = !(isPhotoRound && selected);
+        if (!isPhotoRound || !selected) return;
+
+        if (el.spotlightIntro) {
+          el.spotlightIntro.textContent = `${selected} was given the opportunity to talk about himself as we know he likes to do`;
+        }
+        if (el.spotlightSpeechDisplay) {
+          el.spotlightSpeechDisplay.hidden = !speechText;
+          el.spotlightSpeechDisplay.textContent = speechText;
+        }
+        if (el.spotlightForm) {
+          el.spotlightForm.hidden = !isSelectedPlayer;
+        }
+      }
+
+      async function saveSpotlightPlayer() {
+        saveConfig();
+        const base = cleanUrl(el.workerUrl?.value);
+        const room = cleanRoom(el.roomCode?.value);
+        const pass = String(el.gamePass?.value || "");
+        const spotlightPlayer = String(el.spotlightPlayerSelect?.value || "").trim();
+        isBusy = true;
+        if (el.setSpotlightBtn) el.setSpotlightBtn.disabled = true;
+        try {
+          const res = await fetch(`${base}/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Game-Pass": pass },
+            body: JSON.stringify({ action: "set_spotlight_player", room, pass, spotlightPlayer })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+          applyRoomState(data, room);
+          if (el.activityLog) {
+            el.activityLog.textContent = spotlightPlayer
+              ? `Spotlight set to ${spotlightPlayer} for Round 3.`
+              : "Spotlight cleared.";
+          }
+        } catch (err) {
+          if (el.activityLog) el.activityLog.textContent = `Spotlight failed: ${err.message || "Request failed"}`;
+        } finally {
+          isBusy = false;
+          if (el.setSpotlightBtn) el.setSpotlightBtn.disabled = false;
+        }
+      }
+
+      async function submitSpotlightSpeech(event) {
+        event.preventDefault();
+        if (isEnded || currentRound !== 3) return;
+        const author = String(el.playerName?.value || "").trim();
+        const text = String(el.spotlightText?.value || "").trim();
+        if (!author || !text) return;
+        if (!currentSpotlightPlayer || normName(author) !== normName(currentSpotlightPlayer)) {
+          if (el.activityLog) el.activityLog.textContent = "Only the selected spotlight player can submit this.";
+          return;
+        }
+        await registerPlayerName(author);
+        saveConfig();
+        const base = cleanUrl(el.workerUrl?.value);
+        const room = cleanRoom(el.roomCode?.value);
+        isBusy = true;
+        if (el.spotlightSubmitBtn) el.spotlightSubmitBtn.disabled = true;
+        try {
+          const res = await fetch(`${base}/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "submit_spotlight_speech", room, author, text })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+          applyRoomState(data, room);
+          if (el.activityLog) el.activityLog.textContent = "Shared your spotlight story with the room.";
+        } catch (err) {
+          if (el.activityLog) el.activityLog.textContent = `Spotlight error: ${err.message || "Request failed"}`;
+        } finally {
+          isBusy = false;
+          if (el.spotlightSubmitBtn) el.spotlightSubmitBtn.disabled = false;
         }
       }
 
@@ -793,6 +937,8 @@
         if (el.poolCard) el.poolCard.hidden = isEnded || isPhotoOnlySubmitRound || isBakRound;
         if (el.queueCard) el.queueCard.hidden = isEnded || isPhotoOnlySubmitRound;
         if (el.myAnswersCard) el.myAnswersCard.hidden = isEnded;
+
+        renderSpotlightUI();
 
         const topLeader = currentPlayers[0];
         if (el.winnerBanner) {
@@ -997,7 +1143,10 @@
         currentBakTiedPlayers = Array.isArray(data.bakTiedPlayers) ? data.bakTiedPlayers : [];
         currentBakWasTie = Boolean(data.bakWasTie);
         currentBakPerformances = Array.isArray(data.bakPerformances) ? data.bakPerformances : [];
+        currentSpotlightPlayer = String(data.spotlightPlayer || "").trim();
+        currentSpotlightSpeech = data.spotlightSpeech || null;
 
+        populateSpotlightSelect();
         populateBakTargetSelects();
         renderBakRound();
         renderQuestionPool(currentQuestions);
@@ -1565,6 +1714,8 @@
       el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, false));
       el.openNextRoundBtn?.addEventListener("click", () => hostAction("advance_round"));
       el.endSessionBtn?.addEventListener("click", () => hostAction("end_session"));
+      el.setSpotlightBtn?.addEventListener("click", saveSpotlightPlayer);
+      el.spotlightForm?.addEventListener("submit", submitSpotlightSpeech);
       el.rerollBakTieBtn?.addEventListener("click", () => hostAction("reroll_bak_tie"));
       el.hostForm?.addEventListener("submit", (e) => {
         e.preventDefault();
