@@ -237,6 +237,17 @@
     }
     .vote-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .vote-controls select, .vote-controls input { width: auto; min-width: 110px; padding: 7px 10px; }
+    .bak-leader-box {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
@@ -338,7 +349,7 @@
               <select id="questionId" name="questionId"></select>
             </label>
             <label id="bakTargetWrap" for="bakTargetPlayer" hidden>
-              Wie moet er een bak trekken? (verbonden spelers)
+              Nomineer iemand (verbonden spelers)
               <select id="bakTargetPlayer" name="bakTargetPlayer"></select>
             </label>
             <label for="answerText">
@@ -351,6 +362,48 @@
         <div id="activityLog" class="log">Ready for peer entries.</div>
       </section>
     </div>
+
+    <section id="bakRoundCard" class="card" hidden>
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2>Round 4 · Bak Vote &amp; Performance Judging</h2>
+          <div class="detail">Vote who pulls the bak (no entry voting). After the bak, rate their performance.</div>
+        </div>
+        <div id="bakVoteCountLabel" class="detail">0 votes</div>
+      </div>
+
+      <div class="bak-leader-box">
+        <div>
+          <div class="detail" style="color:#fde68a;font-weight:700;">MOST VOTED TO PULL A BAK</div>
+          <strong id="bakLeaderLabel" style="font-size:1.15rem;">Nog geen stemmen</strong>
+        </div>
+        <div id="bakLeaderVotes" class="detail">0 votes</div>
+      </div>
+
+      <div id="bakTallyList" class="pool-list"></div>
+
+      <form id="bakVoteForm" class="row">
+        <select id="bakVoteTarget" style="flex:1;min-width:200px;" required></select>
+        <button type="submit" id="bakVoteBtn" class="primary">Stem op Bak-kandidaat</button>
+      </form>
+
+      <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:4px 0;" />
+
+      <form id="bakPerfForm" class="row">
+        <select id="bakPerfTarget" style="min-width:170px;" required></select>
+        <select id="bakPerfScore" style="width:auto;min-width:150px;">
+          <option value="5">5 — Legendarisch (+5)</option>
+          <option value="4">4 — Strak (+4)</option>
+          <option value="3" selected>3 — Prima (+3)</option>
+          <option value="2">2 — Matig (+2)</option>
+          <option value="1">1 — Gemorst (+1)</option>
+        </select>
+        <input id="bakPerfNote" type="text" maxlength="140" placeholder="Performance note (optional)..." style="flex:1;min-width:180px;" />
+        <button type="submit" id="bakPerfBtn" class="gold-btn">Beoordeel Bak</button>
+      </form>
+
+      <div id="bakPerfList" class="pool-list"></div>
+    </section>
 
     <section id="photoRoundCard" class="card" hidden>
       <div class="row" style="justify-content:space-between;">
@@ -444,6 +497,20 @@
         hostCard: document.getElementById("hostCard"),
         submitCard: document.getElementById("submitCard"),
         textEntryFields: document.getElementById("textEntryFields"),
+        bakRoundCard: document.getElementById("bakRoundCard"),
+        bakVoteCountLabel: document.getElementById("bakVoteCountLabel"),
+        bakLeaderLabel: document.getElementById("bakLeaderLabel"),
+        bakLeaderVotes: document.getElementById("bakLeaderVotes"),
+        bakTallyList: document.getElementById("bakTallyList"),
+        bakVoteForm: document.getElementById("bakVoteForm"),
+        bakVoteTarget: document.getElementById("bakVoteTarget"),
+        bakVoteBtn: document.getElementById("bakVoteBtn"),
+        bakPerfForm: document.getElementById("bakPerfForm"),
+        bakPerfTarget: document.getElementById("bakPerfTarget"),
+        bakPerfScore: document.getElementById("bakPerfScore"),
+        bakPerfNote: document.getElementById("bakPerfNote"),
+        bakPerfBtn: document.getElementById("bakPerfBtn"),
+        bakPerfList: document.getElementById("bakPerfList"),
         photoRoundCard: document.getElementById("photoRoundCard"),
         photoRoundTitle: document.getElementById("photoRoundTitle"),
         photoRoundHint: document.getElementById("photoRoundHint"),
@@ -508,6 +575,10 @@
       let currentQuestions = [];
       let currentPhotos = [];
       let currentCaptions = [];
+      let currentBakVotes = [];
+      let currentBakTally = [];
+      let currentBakLeader = null;
+      let currentBakPerformances = [];
       let isBusy = false;
 
       function cleanUrl(raw) {
@@ -555,7 +626,7 @@
         playerLocked = true;
         try { localStorage.setItem(playerStorageKey(), clean); } catch {}
         syncPlayerLockUI();
-        populateBakTargetSelect();
+        populateBakTargetSelects();
         renderPeerQueue(currentEntries);
         renderMyAnswers(currentEntries);
         renderPhotoGallery();
@@ -575,26 +646,59 @@
         }
       }
 
-      function populateBakTargetSelect() {
-        if (!el.bakTargetPlayer) return;
-        const prev = el.bakTargetPlayer.value;
+      function populateBakTargetSelects() {
         const me = normalizedPlayerName();
         const names = Array.from(new Set([
           ...currentConnectedPlayers,
           ...currentPlayers.map((p) => p.name)
         ])).filter(Boolean);
-
         const options = names.filter((n) => normName(n) !== me);
         const list = options.length ? options : names;
 
-        if (!list.length) {
-          el.bakTargetPlayer.innerHTML = '<option value="">Nog geen spelers verbonden</option>';
-          return;
+        const fill = (selectEl, emptyText, preferred) => {
+          if (!selectEl) return;
+          const prev = preferred || selectEl.value;
+          if (!list.length) {
+            selectEl.innerHTML = `<option value="">${escapeHtml(emptyText)}</option>`;
+            return;
+          }
+          selectEl.innerHTML = list.map((n) =>
+            `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`
+          ).join("");
+          if (prev && list.includes(prev)) selectEl.value = prev;
+        };
+
+        fill(el.bakTargetPlayer, "Nog geen spelers verbonden");
+        fill(el.bakVoteTarget, "Nog geen spelers verbonden");
+        fill(el.bakPerfTarget, "Nog geen spelers verbonden", currentBakLeader?.targetPlayer || "");
+      }
+
+      function renderBakRound() {
+        if (el.bakVoteCountLabel) {
+          const n = currentBakVotes.length;
+          el.bakVoteCountLabel.textContent = `${n} ${n === 1 ? "vote" : "votes"}`;
         }
-        el.bakTargetPlayer.innerHTML = list.map((n) =>
-          `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`
-        ).join("");
-        if (prev && list.includes(prev)) el.bakTargetPlayer.value = prev;
+        if (el.bakLeaderLabel) {
+          el.bakLeaderLabel.textContent = currentBakLeader ? currentBakLeader.targetPlayer : "Nog geen stemmen";
+        }
+        if (el.bakLeaderVotes) {
+          const v = Number(currentBakLeader?.votes || 0);
+          el.bakLeaderVotes.textContent = `${v} ${v === 1 ? "vote" : "votes"}`;
+        }
+        if (el.bakTallyList) {
+          el.bakTallyList.innerHTML = currentBakTally.length
+            ? currentBakTally.map((row, idx) =>
+                `<div class="pool-item"><span>#${idx + 1} <strong>${escapeHtml(row.targetPlayer)}</strong></span><span class="detail">${row.votes} votes</span></div>`
+              ).join("")
+            : '<div class="detail">No Bak votes yet.</div>';
+        }
+        if (el.bakPerfList) {
+          el.bakPerfList.innerHTML = currentBakPerformances.length
+            ? currentBakPerformances.slice().reverse().map((p) =>
+                `<div class="pool-item"><span><strong>${escapeHtml(p.targetPlayer)}</strong> · ${p.score}/5${p.note ? ` — "${escapeHtml(p.note)}"` : ""}</span><span class="detail">by ${escapeHtml(p.judge)}</span></div>`
+              ).join("")
+            : '<div class="detail">No Bak performances judged yet.</div>';
+        }
       }
 
       function isOwnEntry(entry) {
@@ -644,6 +748,7 @@
         if (el.textEntryFields) el.textEntryFields.hidden = isPhotoOnlySubmitRound;
         if (el.questionWrap) el.questionWrap.style.display = currentRound === 1 || currentRound === 2 ? "grid" : "none";
         if (el.bakTargetWrap) el.bakTargetWrap.hidden = !isBakRound;
+        if (el.bakRoundCard) el.bakRoundCard.hidden = !isBakRound;
         if (el.answerText) el.answerText.required = !isPhotoOnlySubmitRound;
 
         if (el.photoRoundTitle) {
@@ -869,8 +974,13 @@
         currentQuestions = Array.isArray(data.questions) ? data.questions : [];
         currentPhotos = Array.isArray(data.photos) ? data.photos : [];
         currentCaptions = Array.isArray(data.captions) ? data.captions : [];
+        currentBakVotes = Array.isArray(data.bakVotes) ? data.bakVotes : [];
+        currentBakTally = Array.isArray(data.bakTally) ? data.bakTally : [];
+        currentBakLeader = data.bakLeader || null;
+        currentBakPerformances = Array.isArray(data.bakPerformances) ? data.bakPerformances : [];
 
-        populateBakTargetSelect();
+        populateBakTargetSelects();
+        renderBakRound();
         renderQuestionPool(currentQuestions);
         populateQuestionSelect();
         renderPhotoGallery();
@@ -961,6 +1071,20 @@
           return;
         }
         el.peerQueue.innerHTML = visibleEntries.slice().reverse().map((entry) => {
+          const isBak = entry.action === "judge_bak";
+          const questionText = resolveQuestionText(entry);
+          if (isBak) {
+            return `
+              <div class="entry" data-entry-id="${escapeHtml(entry.id)}">
+                <div class="entry-top">
+                  <span><strong>${escapeHtml(entry.player)}</strong> · Bak: <strong>${escapeHtml(entry.targetPlayer || "?")}</strong></span>
+                  <span class="detail">Nomination (vote in Round 4 panel)</span>
+                </div>
+                ${questionText ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>` : ""}
+                <div class="entry-answer">${escapeHtml(entry.answer)}</div>
+              </div>
+            `;
+          }
           const votes = Array.isArray(entry.votes) ? entry.votes : [];
           const avg = votes.length
             ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
@@ -968,14 +1092,9 @@
           const myVote = findMyVoteOn(entry);
           const myNote = myVote?.note ? ` · "${escapeHtml(myVote.note)}"` : "";
           const votedBadge = myVote ? `<span class="voted-badge">Voted ${escapeHtml(String(myVote.points))}/5${myNote}</span>` : "";
-          const questionText = resolveQuestionText(entry);
           const selectedPoints = myVote ? Number(myVote.points) : 3;
           const noteValue = myVote?.note ? escapeHtml(myVote.note) : "";
-          const isBak = entry.action === "judge_bak";
-          const badge = isBak
-            ? `Bak: ${entry.targetPlayer || "?"}`
-            : entry.action === "judge_round2" ? "Round 2 Pool" : entry.questionId || "Trivia";
-          const voteLabel = isBak ? "Was het een terechte bak? (1–5)" : "Score";
+          const badge = entry.action === "judge_round2" ? "Round 2 Pool" : entry.questionId || "Trivia";
           return `
             <div class="entry${myVote ? " voted" : ""}" data-entry-id="${escapeHtml(entry.id)}">
               <div class="entry-top">
@@ -985,7 +1104,7 @@
               ${questionText ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>` : ""}
               <div class="entry-answer">${escapeHtml(entry.answer)}</div>
               <div class="vote-controls">
-                <select class="vote-points" aria-label="${escapeHtml(voteLabel)}">
+                <select class="vote-points" aria-label="Score">
                   <option value="5"${selectedPoints === 5 ? " selected" : ""}>5 — Terechte bak (+5)</option>
                   <option value="4"${selectedPoints === 4 ? " selected" : ""}>4 — Scherp (+4)</option>
                   <option value="3"${selectedPoints === 3 ? " selected" : ""}>3 — Prima (+3)</option>
@@ -998,6 +1117,77 @@
             </div>
           `;
         }).join("");
+      }
+
+      async function submitBakVote(event) {
+        event.preventDefault();
+        if (isEnded || currentRound !== 4) return;
+        const voter = String(el.playerName?.value || "").trim();
+        const targetPlayer = String(el.bakVoteTarget?.value || "").trim();
+        if (!voter || !targetPlayer) return;
+        if (normName(voter) === normName(targetPlayer)) {
+          if (el.activityLog) el.activityLog.textContent = "Je kunt niet op jezelf stemmen.";
+          return;
+        }
+        await registerPlayerName(voter);
+        saveConfig();
+        const base = cleanUrl(el.workerUrl?.value);
+        const room = cleanRoom(el.roomCode?.value);
+        isBusy = true;
+        if (el.bakVoteBtn) el.bakVoteBtn.disabled = true;
+        try {
+          const res = await fetch(`${base}/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "cast_bak_vote", room, voter, targetPlayer })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+          applyRoomState(data, room);
+          if (el.activityLog) el.activityLog.textContent = `Gestemd op ${targetPlayer} om een bak te trekken.`;
+        } catch (err) {
+          if (el.activityLog) el.activityLog.textContent = `Bak vote failed: ${err.message || "Request failed"}`;
+        } finally {
+          isBusy = false;
+          if (el.bakVoteBtn) el.bakVoteBtn.disabled = false;
+        }
+      }
+
+      async function submitBakPerf(event) {
+        event.preventDefault();
+        if (isEnded || currentRound !== 4) return;
+        const judge = String(el.playerName?.value || "").trim();
+        const targetPlayer = String(el.bakPerfTarget?.value || "").trim();
+        const score = Number(el.bakPerfScore?.value || 3);
+        const note = String(el.bakPerfNote?.value || "").trim();
+        if (!judge || !targetPlayer) return;
+        if (normName(judge) === normName(targetPlayer)) {
+          if (el.activityLog) el.activityLog.textContent = "Je kunt je eigen bak niet beoordelen.";
+          return;
+        }
+        await registerPlayerName(judge);
+        saveConfig();
+        const base = cleanUrl(el.workerUrl?.value);
+        const room = cleanRoom(el.roomCode?.value);
+        isBusy = true;
+        if (el.bakPerfBtn) el.bakPerfBtn.disabled = true;
+        try {
+          const res = await fetch(`${base}/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "judge_bak_performance", room, judge, targetPlayer, score, note })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+          if (el.bakPerfNote) el.bakPerfNote.value = "";
+          applyRoomState(data, room);
+          if (el.activityLog) el.activityLog.textContent = `Bak-performance van ${targetPlayer} beoordeeld (${score}/5).`;
+        } catch (err) {
+          if (el.activityLog) el.activityLog.textContent = `Performance vote failed: ${err.message || "Request failed"}`;
+        } finally {
+          isBusy = false;
+          if (el.bakPerfBtn) el.bakPerfBtn.disabled = false;
+        }
       }
 
       function drawSourceToJpegBlob(source, width, height) {
@@ -1327,7 +1517,8 @@
         await registerPlayerName(voter);
 
         const entry = currentEntries.find((e) => e.id === entryId);
-        if (entry && normName(entry.player) === normName(voter)) {
+        if (!entry || entry.action === "judge_bak") return;
+        if (normName(entry.player) === normName(voter)) {
           if (el.activityLog) el.activityLog.textContent = "You can't vote on your own entry.";
           return;
         }
@@ -1368,6 +1559,8 @@
         syncRoom();
       });
       el.resetRoomBtn?.addEventListener("click", resetRoom);
+      el.bakVoteForm?.addEventListener("submit", submitBakVote);
+      el.bakPerfForm?.addEventListener("submit", submitBakPerf);
       el.photoUploadForm?.addEventListener("submit", uploadPhoto);
       el.photoGallery?.addEventListener("click", handlePhotoGalleryClick);
       el.questionPoolForm?.addEventListener("submit", submitPoolQuestion);
