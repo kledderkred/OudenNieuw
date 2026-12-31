@@ -18,6 +18,7 @@
       --border: rgba(148, 203, 255, 0.22);
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -393,7 +394,10 @@
       }
 
       function setHostVisible(visible, persist = false) {
-        if (el.hostCard) el.hostCard.hidden = !visible;
+        if (el.hostCard) {
+          el.hostCard.hidden = !visible;
+          el.hostCard.style.display = visible ? "grid" : "none";
+        }
         if (el.cardsGrid) el.cardsGrid.classList.toggle("single-col", !visible);
         if (persist) {
           try {
