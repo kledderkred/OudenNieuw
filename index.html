@@ -81,6 +81,17 @@
       font: inherit;
     }
     input:disabled, select:disabled, textarea:disabled { opacity: 0.72; }
+    .question-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: var(--accent-2);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
     .player-locked-box {
       display: flex;
       justify-content: space-between;
@@ -365,6 +376,7 @@
             <label id="questionWrap" for="questionId">
               Question
               <select id="questionId" name="questionId"></select>
+              <div id="questionPreview" class="question-preview"></div>
             </label>
             <div id="bakQuestionBanner" class="detail" hidden>Vraag: Wie moet er een bak trekken?</div>
             <label for="answerText">
@@ -596,6 +608,7 @@
         entryAction: document.getElementById("entryAction"),
         questionWrap: document.getElementById("questionWrap"),
         questionId: document.getElementById("questionId"),
+        questionPreview: document.getElementById("questionPreview"),
         bakQuestionBanner: document.getElementById("bakQuestionBanner"),
         answerText: document.getElementById("answerText"),
         roundPill: document.getElementById("roundPill"),
@@ -740,6 +753,20 @@
         if (el.answerText) {
           el.answerText.disabled = lockedForQuestion;
         }
+      }
+
+      function updateQuestionPreview() {
+        if (!el.questionPreview || !el.questionId) return;
+        const mode = el.entryAction?.value;
+        const qid = String(el.questionId.value || "");
+        if (mode === "judge_round2") {
+          const item = currentQuestions.find((q) => q.id === qid);
+          el.questionPreview.textContent = item
+            ? `${item.author}: ${item.text}`
+            : "No Round 2 questions in pool yet.";
+          return;
+        }
+        el.questionPreview.textContent = TRIVIA_QUESTIONS[qid] || "";
       }
 
       function populateSpotlightSelect() {
@@ -988,6 +1015,7 @@
         if (el.queueCard) el.queueCard.hidden = isEnded || isPhotoOnlySubmitRound;
         if (el.myAnswersCard) el.myAnswersCard.hidden = isEnded;
 
+        updateQuestionPreview();
         syncAlreadyAnsweredUI();
         renderSpotlightUI();
 
@@ -1015,6 +1043,7 @@
         if (mode === "judge_round2") {
           if (!currentQuestions.length) {
             el.questionId.innerHTML = '<option value="">No Round 2 questions in pool yet</option>';
+            updateQuestionPreview();
             return;
           }
           el.questionId.innerHTML = currentQuestions.map((q) =>
@@ -1028,6 +1057,7 @@
         if (prev && Array.from(el.questionId.options).some((o) => o.value === prev)) {
           el.questionId.value = prev;
         }
+        updateQuestionPreview();
       }
 
       function renderQuestionPool(questions) {
@@ -1785,7 +1815,10 @@
       syncRoundAndFinaleUI();
 
       el.changeNameBtn?.addEventListener("click", unlockPlayerName);
-      el.questionId?.addEventListener("change", syncAlreadyAnsweredUI);
+      el.questionId?.addEventListener("change", () => {
+        updateQuestionPreview();
+        syncAlreadyAnsweredUI();
+      });
       el.copyGuestLinkBtn?.addEventListener("click", copyGuestLink);
       el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, false));
       el.openNextRoundBtn?.addEventListener("click", () => hostAction("advance_round"));
