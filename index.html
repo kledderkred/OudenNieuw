@@ -146,6 +146,15 @@
     }
     .entry-question { font-size: 0.85rem; color: var(--accent-2); font-style: italic; line-height: 1.35; }
     .entry-answer { font-size: 0.95rem; line-height: 1.4; }
+    .reactions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .reaction-chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
     .vote-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .vote-controls select, .vote-controls input { width: auto; min-width: 110px; padding: 7px 10px; }
   </style>
@@ -257,6 +266,16 @@
     </section>
 
     <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h2>My Answers &amp; Reactions</h2>
+        <div id="myAnswersCountLabel" class="detail">Read-only</div>
+      </div>
+      <div id="myAnswersList" class="queue">
+        <div class="detail">Enter your Player Name to see your answers and reactions.</div>
+      </div>
+    </section>
+
+    <section class="card">
       <h2>Leaderboard</h2>
       <table>
         <thead>
@@ -312,6 +331,8 @@
         statusDetail: document.getElementById("statusDetail"),
         activityLog: document.getElementById("activityLog"),
         peerQueue: document.getElementById("peerQueue"),
+        myAnswersCountLabel: document.getElementById("myAnswersCountLabel"),
+        myAnswersList: document.getElementById("myAnswersList"),
         leaderboardBody: document.getElementById("leaderboardBody")
       };
 
@@ -456,6 +477,7 @@
         const name = String(el.playerName?.value || "").trim();
         if (el.votingAsLabel) el.votingAsLabel.textContent = name || "—";
         renderPeerQueue(currentEntries);
+        renderMyAnswers(currentEntries);
       }
 
       function saveConfig() {
@@ -502,6 +524,7 @@
         renderQuestionPool(currentQuestions);
         populateQuestionSelect();
         renderPeerQueue(currentEntries);
+        renderMyAnswers(currentEntries);
         renderLeaderboard(data.players || []);
         setStatus(`Live: ${count} photos`, `Room ${data.room || fallbackRoom} · Pool: ${currentQuestions.length}Q`, "ok");
       }
@@ -518,6 +541,58 @@
           const peer = Number(p.peer || 0);
           const total = Number(p.total ?? (r1 + r3 + peer));
           return `<tr><td>${escapeHtml(p.name)}</td><td>${r1}</td><td>${r3}</td><td>${peer}</td><td><strong>${total}</strong></td></tr>`;
+        }).join("");
+      }
+
+      function renderMyAnswers(entries) {
+        if (!el.myAnswersList || !el.myAnswersCountLabel) return;
+        const me = normalizedPlayerName();
+        if (!me) {
+          el.myAnswersCountLabel.textContent = "Read-only";
+          el.myAnswersList.innerHTML = '<div class="detail">Enter your Player Name to see your answers and reactions.</div>';
+          return;
+        }
+
+        const mine = (Array.isArray(entries) ? entries : []).filter((e) => isOwnEntry(e));
+        el.myAnswersCountLabel.textContent = `${mine.length} ${mine.length === 1 ? "entry" : "entries"} · Read-only`;
+
+        if (!mine.length) {
+          el.myAnswersList.innerHTML = '<div class="detail">No entries posted under your name yet.</div>';
+          return;
+        }
+
+        el.myAnswersList.innerHTML = mine.slice().reverse().map((entry) => {
+          const votes = Array.isArray(entry.votes) ? entry.votes : [];
+          const avg = votes.length
+            ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
+            : "—";
+          const notes = votes
+            .map((v) => String(v?.note || "").trim())
+            .filter(Boolean);
+          const questionText = resolveQuestionText(entry);
+          const questionHtml = questionText
+            ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>`
+            : "";
+          const badge = entry.action === "judge_new_year_photo"
+            ? "Photo Caption"
+            : entry.action === "judge_round2"
+              ? "Round 2 Pool"
+              : entry.questionId || "Trivia";
+          const reactionsHtml = notes.length
+            ? `<div class="reactions">${notes.map((n) => `<span class="reaction-chip">"${escapeHtml(n)}"</span>`).join("")}</div>`
+            : `<div class="detail">No one-liner reactions yet.</div>`;
+
+          return `
+            <div class="entry">
+              <div class="entry-top">
+                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(badge)}</span>
+                <span>Peer avg: ${avg} (${votes.length} votes)</span>
+              </div>
+              ${questionHtml}
+              <div class="entry-answer">${escapeHtml(entry.answer)}</div>
+              ${reactionsHtml}
+            </div>
+          `;
         }).join("");
       }
 
