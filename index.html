@@ -105,7 +105,7 @@
       padding: 10px 12px;
       font-size: 0.85rem;
       white-space: pre-wrap;
-      min-height: 64px;
+      min-height: 52px;
       color: var(--muted);
     }
     .queue { display: grid; gap: 10px; }
@@ -128,7 +128,7 @@
     <header>
       <div>
         <h1>Ricardishof · Café De Blauwe Tak</h1>
-        <div class="sub">New Year Party Judge, Peer Voting &amp; Room Control</div>
+        <div class="sub">New Year Peer Judging &amp; Room Control</div>
       </div>
       <div class="status-box">
         <div id="statusPill" class="pill">Idle</div>
@@ -168,15 +168,15 @@
       </section>
 
       <section class="card">
-        <h2>Judge Entry</h2>
-        <form id="judgeForm" autocomplete="off" style="display:grid;gap:10px;">
+        <h2>Submit Entry</h2>
+        <form id="entryForm" autocomplete="off" style="display:grid;gap:10px;">
           <label for="playerName">
             Player Name
             <input id="playerName" name="playerName" type="text" autocomplete="off" placeholder="e.g. Joost" required />
           </label>
-          <label for="judgeAction">
+          <label for="entryAction">
             Challenge Type
-            <select id="judgeAction" name="judgeAction">
+            <select id="entryAction" name="entryAction">
               <option value="judge_trivia">Round 1: Ricardis Trivia</option>
               <option value="judge_new_year_photo">Round 3: New Year Photo Caption</option>
             </select>
@@ -195,12 +195,9 @@
             Answer / Caption
             <textarea id="answerText" name="answerText" rows="3" required placeholder="Type answer or photo caption..."></textarea>
           </label>
-          <div class="row">
-            <button type="submit" id="judgeBtn" class="primary">Submit &amp; Judge</button>
-            <button type="button" id="postOnlyBtn">Post for Peer Vote Only</button>
-          </div>
+          <button type="submit" id="submitBtn" class="primary">Post Entry</button>
         </form>
-        <div id="judgeOutput" class="log">No submissions judged yet.</div>
+        <div id="activityLog" class="log">Ready for peer entries.</div>
       </section>
     </div>
 
@@ -244,24 +241,23 @@
 
       const el = {
         hostForm: document.getElementById("hostForm"),
-        judgeForm: document.getElementById("judgeForm"),
+        entryForm: document.getElementById("entryForm"),
         workerUrl: document.getElementById("workerUrl"),
         roomCode: document.getElementById("roomCode"),
         hostName: document.getElementById("hostName"),
         playerCount: document.getElementById("playerCount"),
         gamePass: document.getElementById("gamePass"),
         resetRoomBtn: document.getElementById("resetRoomBtn"),
-        judgeBtn: document.getElementById("judgeBtn"),
-        postOnlyBtn: document.getElementById("postOnlyBtn"),
+        submitBtn: document.getElementById("submitBtn"),
         playerName: document.getElementById("playerName"),
         voterName: document.getElementById("voterName"),
-        judgeAction: document.getElementById("judgeAction"),
+        entryAction: document.getElementById("entryAction"),
         questionWrap: document.getElementById("questionWrap"),
         questionId: document.getElementById("questionId"),
         answerText: document.getElementById("answerText"),
         statusPill: document.getElementById("statusPill"),
         statusDetail: document.getElementById("statusDetail"),
-        judgeOutput: document.getElementById("judgeOutput"),
+        activityLog: document.getElementById("activityLog"),
         peerQueue: document.getElementById("peerQueue"),
         leaderboardBody: document.getElementById("leaderboardBody")
       };
@@ -335,7 +331,6 @@
           el.leaderboardBody.innerHTML = '<tr><td colspan="6">No scores yet.</td></tr>';
           return;
         }
-
         el.leaderboardBody.innerHTML = players.map((p) => {
           const r1 = Number(p.r1 || 0);
           const r2 = Number(p.r2 || 0);
@@ -352,7 +347,6 @@
           el.peerQueue.innerHTML = '<div class="detail">No entries available to judge yet.</div>';
           return;
         }
-
         el.peerQueue.innerHTML = entries.slice().reverse().map((entry) => {
           const votes = Array.isArray(entry.votes) ? entry.votes : [];
           const avg = votes.length
@@ -362,7 +356,7 @@
             <div class="entry" data-entry-id="${escapeHtml(entry.id)}">
               <div class="entry-top">
                 <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(entry.action === "judge_new_year_photo" ? "Photo Caption" : entry.questionId || "Trivia")}</span>
-                <span>AI: ${entry.aiScore ?? "—"} · Peer avg: ${avg} (${votes.length} votes)</span>
+                <span>Peer avg: ${avg} (${votes.length} votes)</span>
               </div>
               <div class="entry-answer">${escapeHtml(entry.answer)}</div>
               <div class="vote-controls">
@@ -389,9 +383,7 @@
         try {
           const res = await fetch(`${base}/state?room=${encodeURIComponent(room)}`, { cache: "no-store" });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) {
-            throw new Error(data.error || `HTTP ${res.status}`);
-          }
+          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
           applyRoomState(data, room);
         } catch (err) {
           setStatus("Idle", `Sync failed: ${err.message || "network error"}`, "err");
@@ -413,22 +405,11 @@
         try {
           const res = await fetch(`${base}/reset?room=${encodeURIComponent(room)}`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Game-Pass": pass
-            },
-            body: JSON.stringify({
-              action: "reset_room",
-              room,
-              players,
-              hostName,
-              pass
-            })
+            headers: { "Content-Type": "application/json", "X-Game-Pass": pass },
+            body: JSON.stringify({ action: "reset_room", room, players, hostName, pass })
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) {
-            throw new Error(data.error || `HTTP ${res.status}`);
-          }
+          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
           applyRoomState(data, room);
           setStatus(`Live: ${Number(data.photoCount ?? 0)} photos`, `Room ${data.room || room} reset.`, "ok");
         } catch (err) {
@@ -440,16 +421,16 @@
       }
 
       function toggleQuestionSelect() {
-        if (!el.questionWrap || !el.judgeAction) return;
-        el.questionWrap.style.display = el.judgeAction.value === "judge_trivia" ? "grid" : "none";
+        if (!el.questionWrap || !el.entryAction) return;
+        el.questionWrap.style.display = el.entryAction.value === "judge_trivia" ? "grid" : "none";
       }
 
-      async function submitEntry({ useAi }) {
+      async function submitEntry(event) {
+        event.preventDefault();
         saveConfig();
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
-        const pass = String(el.gamePass?.value || "");
-        const entryAction = el.judgeAction?.value || "judge_trivia";
+        const entryAction = el.entryAction?.value || "judge_trivia";
         const player = String(el.playerName?.value || "").trim();
         const answer = String(el.answerText?.value || "").trim();
         const questionId = el.questionId?.value || "q1";
@@ -458,49 +439,33 @@
         if (!player || !answer) return;
 
         isBusy = true;
-        if (el.judgeBtn) el.judgeBtn.disabled = true;
-        if (el.postOnlyBtn) el.postOnlyBtn.disabled = true;
-        if (el.judgeOutput) {
-          el.judgeOutput.textContent = useAi ? "Judging with Gemini..." : "Posting to shared room queue...";
-        }
+        if (el.submitBtn) el.submitBtn.disabled = true;
+        if (el.activityLog) el.activityLog.textContent = "Posting entry to shared queue...";
 
         try {
           const res = await fetch(`${base}/`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Game-Pass": pass
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              action: useAi ? entryAction : "post_entry",
+              action: "post_entry",
               entryAction,
               room,
               player,
               questionId,
               questionText,
-              answer,
-              pass
+              answer
             })
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) {
-            throw new Error(data.error || `HTTP ${res.status}`);
-          }
-          if (el.judgeOutput) {
-            el.judgeOutput.textContent = useAi
-              ? `AI Score: ${data.score ?? 0}\n${data.comment || ""}`.trim()
-              : "Posted to shared Peer Judging Queue.";
-          }
+          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
           if (el.answerText) el.answerText.value = "";
           applyRoomState(data, room);
+          if (el.activityLog) el.activityLog.textContent = `Posted ${player}'s entry for peer voting.`;
         } catch (err) {
-          if (el.judgeOutput) {
-            el.judgeOutput.textContent = `Error: ${err.message || "Request failed"}`;
-          }
+          if (el.activityLog) el.activityLog.textContent = `Error: ${err.message || "Request failed"}`;
         } finally {
           isBusy = false;
-          if (el.judgeBtn) el.judgeBtn.disabled = false;
-          if (el.postOnlyBtn) el.postOnlyBtn.disabled = false;
+          if (el.submitBtn) el.submitBtn.disabled = false;
         }
       }
 
@@ -515,20 +480,18 @@
 
         if (!entryId) return;
         if (!voter) {
-          if (el.judgeOutput) el.judgeOutput.textContent = "Enter your name in 'Voting as' first.";
+          if (el.activityLog) el.activityLog.textContent = "Enter your name in 'Voting as' first.";
           return;
         }
-
         const entry = currentEntries.find((e) => e.id === entryId);
         if (entry && voter.toLowerCase() === String(entry.player || "").trim().toLowerCase()) {
-          if (el.judgeOutput) el.judgeOutput.textContent = "You can't vote on your own entry.";
+          if (el.activityLog) el.activityLog.textContent = "You can't vote on your own entry.";
           return;
         }
 
         saveConfig();
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
-        const pass = String(el.gamePass?.value || "");
 
         isBusy = true;
         btn.disabled = true;
@@ -536,31 +499,15 @@
         try {
           const res = await fetch(`${base}/`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Game-Pass": pass
-            },
-            body: JSON.stringify({
-              action: "cast_vote",
-              room,
-              entryId,
-              voter,
-              points,
-              note
-            })
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "cast_vote", room, entryId, voter, points, note })
           });
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) {
-            throw new Error(data.error || `HTTP ${res.status}`);
-          }
+          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
           applyRoomState(data, room);
-          if (el.judgeOutput) {
-            el.judgeOutput.textContent = `Vote recorded as ${voter} (${points}/5).`;
-          }
+          if (el.activityLog) el.activityLog.textContent = `Vote recorded as ${voter} (${points}/5).`;
         } catch (err) {
-          if (el.judgeOutput) {
-            el.judgeOutput.textContent = `Vote failed: ${err.message || "Request failed"}`;
-          }
+          if (el.activityLog) el.activityLog.textContent = `Vote failed: ${err.message || "Request failed"}`;
         } finally {
           isBusy = false;
           btn.disabled = false;
@@ -576,12 +523,8 @@
         syncRoom();
       });
       el.resetRoomBtn?.addEventListener("click", resetRoom);
-      el.judgeAction?.addEventListener("change", toggleQuestionSelect);
-      el.judgeForm?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        submitEntry({ useAi: true });
-      });
-      el.postOnlyBtn?.addEventListener("click", () => submitEntry({ useAi: false }));
+      el.entryAction?.addEventListener("change", toggleQuestionSelect);
+      el.entryForm?.addEventListener("submit", submitEntry);
       el.peerQueue?.addEventListener("click", handlePeerVoteClick);
 
       syncRoom();
