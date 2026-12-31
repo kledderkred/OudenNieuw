@@ -20,8 +20,10 @@
       --err: #fb7185;
       --border: rgba(148, 203, 255, 0.22);
     }
+
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -30,7 +32,14 @@
       min-height: 100vh;
       padding: 24px 16px 64px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
     header {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -45,10 +54,13 @@
       top: 12px;
       z-index: 10;
     }
+
     h1 { margin: 0; font-size: 1.4rem; }
+    h2 { margin: 0; font-size: 1.05rem; }
     .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
     .status-box { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .status-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
     .pill {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -57,9 +69,11 @@
       font-weight: 600;
       font-size: 0.9rem;
     }
+
     .detail { color: var(--muted); font-size: 0.82rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .grid.single-col { grid-template-columns: 1fr; }
+
     section.card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -68,8 +82,9 @@
       display: grid;
       gap: 12px;
     }
-    h2 { margin: 0; font-size: 1.05rem; }
+
     label { display: grid; gap: 5px; font-size: 0.85rem; color: var(--muted); }
+
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
@@ -79,6 +94,7 @@
       color: var(--text);
       font: inherit;
     }
+
     .question-preview {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -88,6 +104,7 @@
       line-height: 1.4;
       color: var(--accent-2);
     }
+
     .player-locked-box {
       display: flex;
       justify-content: space-between;
@@ -98,7 +115,9 @@
       border-radius: 10px;
       padding: 10px 12px;
     }
+
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
     button {
       padding: 10px 14px;
       border-radius: 10px;
@@ -108,26 +127,17 @@
       font-weight: 600;
       cursor: pointer;
     }
+
     button.ghost { padding: 6px 10px; font-size: 0.8rem; }
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #041526;
-      border: none;
-    }
-    button.gold-btn {
-      background: linear-gradient(135deg, #fde68a, var(--gold));
-      color: #1c1303;
-      border: none;
-    }
-    button.danger {
-      background: rgba(251, 113, 133, 0.16);
-      border-color: rgba(251, 113, 133, 0.5);
-      color: #fecdd3;
-    }
+    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #041526; border: none; }
+    button.gold-btn { background: linear-gradient(135deg, #fde68a, var(--gold)); color: #1c1303; border: none; }
+    button.danger { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.5); color: #fecdd3; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
+
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     tr.winner-row { background: rgba(251, 191, 36, 0.14); }
+
     .winner-banner {
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(56, 189, 248, 0.14));
       border: 1px solid rgba(251, 191, 36, 0.65);
@@ -137,7 +147,9 @@
       display: grid;
       gap: 6px;
     }
+
     .winner-title { font-size: 1.5rem; font-weight: 800; color: #fde68a; }
+
     .log {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -148,7 +160,9 @@
       min-height: 52px;
       color: var(--muted);
     }
+
     .pool-list, .queue, .caption-list { display: grid; gap: 8px; }
+
     .pool-item, .caption-item, .entry {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -157,8 +171,25 @@
       display: grid;
       gap: 8px;
     }
+
+    .question-group-title {
+      padding: 10px 0 2px;
+      color: var(--accent-2);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
     .entry.voted { border-color: rgba(52, 211, 153, 0.45); }
-    .entry-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
     .voted-badge {
       background: rgba(52, 211, 153, 0.16);
       border: 1px solid rgba(52, 211, 153, 0.55);
@@ -168,9 +199,11 @@
       font-size: 0.76rem;
       font-weight: 600;
     }
+
     .entry-question { font-size: 0.85rem; color: var(--accent-2); font-style: italic; }
     .entry-answer { font-size: 0.95rem; line-height: 1.4; }
     .reactions { display: flex; flex-wrap: wrap; gap: 6px; }
+
     .reaction-chip {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -178,9 +211,11 @@
       padding: 4px 10px;
       font-size: 0.8rem;
     }
+
     .vote-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .vote-controls select, .vote-controls input { width: auto; min-width: 110px; padding: 7px 10px; }
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
     .photo-card {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -189,7 +224,9 @@
       display: grid;
       gap: 10px;
     }
+
     .photo-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+
     .bak-leader-box {
       background: rgba(251, 191, 36, 0.12);
       border: 1px solid rgba(251, 191, 36, 0.55);
@@ -201,6 +238,7 @@
       flex-wrap: wrap;
       gap: 10px;
     }
+
     .spotlight-box, .judging-banner {
       background: rgba(34, 211, 238, 0.1);
       border: 1px solid rgba(34, 211, 238, 0.45);
@@ -242,15 +280,18 @@
             <button type="button" id="lockHostBtn" class="ghost">Hide</button>
           </div>
         </div>
+
         <div class="row">
           <button type="button" id="openNextRoundBtn" class="primary">Advance Round</button>
           <button type="button" id="startJudgingBtn" class="primary">Start Judging</button>
           <button type="button" id="endSessionBtn" class="gold-btn">End Session</button>
         </div>
+
         <div id="hostJudgingRow" class="row" hidden>
-          <button type="button" id="nextQuestionBtn" class="gold-btn" disabled>Next Question</button>
-          <button type="button" id="forceNextQuestionBtn" class="ghost">Force Advance</button>
+          <button type="button" id="nextQuestionBtn" class="gold-btn" disabled>Finish Judging</button>
+          <button type="button" id="forceNextQuestionBtn" class="ghost">Finish Anyway</button>
         </div>
+
         <div class="row" style="align-items:flex-end;">
           <label for="spotlightPlayerSelect" style="flex:1;min-width:190px;">
             Round 3 Spotlight Player
@@ -258,6 +299,7 @@
           </label>
           <button type="button" id="setSpotlightBtn">Set Spotlight</button>
         </div>
+
         <form id="hostForm" style="display:grid;gap:10px;">
           <label for="workerUrl">Worker URL <input id="workerUrl" type="url" value="https://ricardis-party-judge.derksjoerdsma.workers.dev" required /></label>
           <label for="roomCode">Room Code <input id="roomCode" type="text" value="NY2027" maxlength="24" required /></label>
@@ -321,15 +363,20 @@
         </div>
       </div>
       <div id="bakTallyList" class="pool-list"></div>
+
       <form id="bakVoteForm" class="row">
         <select id="bakVoteTarget" style="flex:1;min-width:200px;" required></select>
         <button type="submit" id="bakVoteBtn" class="primary">Stem op Bak-kandidaat</button>
       </form>
+
       <form id="bakPerfForm" class="row">
         <select id="bakPerfTarget" style="min-width:170px;" required></select>
         <select id="bakPerfScore" style="width:auto;">
-          <option value="5">5 (+5)</option><option value="4">4 (+4)</option>
-          <option value="3" selected>3 (+3)</option><option value="2">2 (+2)</option><option value="1">1 (+1)</option>
+          <option value="5">5 (+5)</option>
+          <option value="4">4 (+4)</option>
+          <option value="3" selected>3 (+3)</option>
+          <option value="2">2 (+2)</option>
+          <option value="1">1 (+1)</option>
         </select>
         <input id="bakPerfNote" type="text" maxlength="140" placeholder="Note (optional)" style="flex:1;min-width:180px;" />
         <button type="submit" id="bakPerfBtn" class="gold-btn">Beoordeel Bak</button>
@@ -379,7 +426,7 @@
       </div>
       <div id="judgingBanner" class="judging-banner" hidden>
         <div class="row" style="justify-content:space-between;">
-          <strong id="judgingProgressLabel">Question 1 of 1</strong>
+          <strong id="judgingProgressLabel">All questions open</strong>
           <span id="judgingVotesLabel" class="detail">0/0 votes</span>
         </div>
         <div id="judgingQuestionText" class="entry-question"></div>
@@ -410,7 +457,14 @@
       const STORAGE_KEY = "ricardis_party_config_v1";
       const HOST_UNLOCK_KEY = "ricardis_host_unlocked_v1";
       const DEFAULT_WORKER = "https://ricardis-party-judge.derksjoerdsma.workers.dev";
-      const ROUND_ACTIONS = { 1: "judge_trivia", 2: "judge_round2", 3: "judge_new_year_photo", 4: "judge_bak" };
+
+      const ROUND_ACTIONS = {
+        1: "judge_trivia",
+        2: "judge_round2",
+        3: "judge_new_year_photo",
+        4: "judge_bak"
+      };
+
       const TRIVIA_QUESTIONS = {
         q1: "Wat zou de ongeschreven regel moeten zijn bij het trekken van een bak?",
         q2: "Wat is de beste manier om vanavond onvergetelijk te maken?",
@@ -419,13 +473,31 @@
         q5: "Wat is de beste smoes om je bak boven de Tjalling standaard te eindigen?"
       };
 
-      const el = Object.fromEntries(Array.from(document.querySelectorAll("[id]")).map((n) => [n.id, n]));
+      const el = Object.fromEntries(
+        Array.from(document.querySelectorAll("[id]")).map((n) => [n.id, n])
+      );
+
       let state = {
-        sessionId: "", round: 1, phase: "answering", ended: false, judging: null,
-        players: [], connectedPlayers: [], entries: [], questions: [], photos: [], captions: [],
-        bakVotes: [], bakTally: [], bakLeader: null, bakWasTie: false, bakPerformances: [],
-        spotlightPlayer: "", spotlightSpeech: null
+        sessionId: "",
+        round: 1,
+        phase: "answering",
+        ended: false,
+        judging: null,
+        players: [],
+        connectedPlayers: [],
+        entries: [],
+        questions: [],
+        photos: [],
+        captions: [],
+        bakVotes: [],
+        bakTally: [],
+        bakLeader: null,
+        bakWasTie: false,
+        bakPerformances: [],
+        spotlightPlayer: "",
+        spotlightSpeech: null
       };
+
       let playerLocked = false;
       let isBusy = false;
       let pollBusy = false;
@@ -437,8 +509,18 @@
       const cleanRoom = (r) => String(r || "NY2027").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "") || "NY2027";
       const normName = (v) => String(v || "").trim().toLowerCase();
       const normQid = (q) => String(q || "").trim() || "q1";
-      const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-      const log = (msg) => { el.activityLog.textContent = msg; };
+
+      const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+
+      const log = (msg) => {
+        el.activityLog.textContent = msg;
+      };
 
       function headers(includePass = false) {
         const h = { "Content-Type": "application/json" };
@@ -467,26 +549,40 @@
           if (saved.hostName) el.hostName.value = saved.hostName;
           if (saved.playerCount) el.playerCount.value = saved.playerCount;
         } catch {}
-        if (params.get("room")) el.roomCode.value = cleanRoom(params.get("room"));
+
+        if (params.get("room")) {
+          el.roomCode.value = cleanRoom(params.get("room"));
+        }
+
         if (params.get("host") === "1") {
           try { sessionStorage.setItem(HOST_UNLOCK_KEY, "1"); } catch {}
         }
+
         let hostUnlocked = false;
-        try { hostUnlocked = sessionStorage.getItem(HOST_UNLOCK_KEY) === "1"; } catch {}
+        try {
+          hostUnlocked = sessionStorage.getItem(HOST_UNLOCK_KEY) === "1";
+        } catch {}
+
         el.hostCard.hidden = !hostUnlocked;
         el.cardsGrid.classList.toggle("single-col", !hostUnlocked);
 
         const room = cleanRoom(el.roomCode.value);
+
         try {
           const p = localStorage.getItem(`ricardis_player_name_${room}`);
-          if (p) { el.playerName.value = p; playerLocked = true; }
+          if (p) {
+            el.playerName.value = p;
+            playerLocked = true;
+          }
         } catch {}
+
         syncPlayerLockUI();
       }
 
       function syncPlayerLockUI() {
         const name = el.playerName.value.trim();
         const locked = Boolean(playerLocked && name);
+
         el.playerSetupWrap.hidden = locked;
         el.playerLockedWrap.hidden = !locked;
         el.lockedPlayerLabel.textContent = name || "—";
@@ -509,26 +605,40 @@
           log("Another request is still in progress. Please try again.");
           return null;
         }
+
         isBusy = true;
         requestVersion += 1;
+
         try {
           const base = cleanUrl(el.workerUrl.value);
           const room = cleanRoom(el.roomCode.value);
           const pass = String(el.gamePass.value || "").trim();
-          const body = { room, action, viewer: el.playerName.value.trim(), ...payload };
+
+          const body = {
+            room,
+            action,
+            viewer: el.playerName.value.trim(),
+            ...payload
+          };
+
           if (isHostAction && pass) body.pass = pass;
+
           const res = await fetch(`${base}/?room=${encodeURIComponent(room)}`, {
             method: "POST",
             headers: headers(isHostAction),
             body: JSON.stringify(body)
           });
+
           const data = await res.json().catch(() => ({}));
+
           if (!res.ok || data.ok === false) {
             log(`Error (${res.status}): ${data.error || "Request failed"}`);
             return null;
           }
+
           applyState(data);
           return data;
+
         } catch (err) {
           log(`Request failed: ${err?.message || "Please check your connection and try again."}`);
           return null;
@@ -540,25 +650,49 @@
       async function registerPlayerName(name) {
         const clean = String(name || "").trim();
         if (!clean) return;
+
         el.playerName.value = clean;
         playerLocked = true;
-        try { localStorage.setItem(`ricardis_player_name_${cleanRoom(el.roomCode.value)}`, clean); } catch {}
+
+        try {
+          localStorage.setItem(
+            `ricardis_player_name_${cleanRoom(el.roomCode.value)}`,
+            clean
+          );
+        } catch {}
+
         syncPlayerLockUI();
         renderAll();
-        if (state.ended || state.connectedPlayers.some((p) => normName(p) === normName(clean))) return;
+
+        if (
+          state.ended ||
+          state.connectedPlayers.some((p) => normName(p) === normName(clean))
+        ) return;
+
         if (!pendingJoin) {
-          pendingJoin = api("join_room", { player: clean }).finally(() => { pendingJoin = null; });
+          pendingJoin = api("join_room", { player: clean })
+            .finally(() => { pendingJoin = null; });
         }
+
         await pendingJoin;
       }
 
       function populateQuestions() {
         const prev = el.questionId.value;
+
         const options = state.round === 2 && state.questions.length
           ? state.questions.map((q) => [q.id, `${q.author}: ${q.text}`])
-          : Object.entries(TRIVIA_QUESTIONS).map(([id, text]) => [id, `${id.toUpperCase()}: ${text}`]);
-        el.questionId.innerHTML = options.map(([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`).join("");
-        if (options.some(([id]) => id === prev)) el.questionId.value = prev;
+          : Object.entries(TRIVIA_QUESTIONS)
+              .map(([id, text]) => [id, `${id.toUpperCase()}: ${text}`]);
+
+        el.questionId.innerHTML = options.map(
+          ([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`
+        ).join("");
+
+        if (options.some(([id]) => id === prev)) {
+          el.questionId.value = prev;
+        }
+
         const selId = el.questionId.value;
         const found = options.find(([id]) => id === selId);
         el.questionPreview.textContent = found ? found[1] : "";
@@ -569,12 +703,23 @@
         const isHost = !el.hostCard.hidden;
 
         el.roundPill.textContent = `Round ${state.round}`;
-        el.statusPill.textContent = state.ended ? "Ended" : state.phase === "judging" ? "Judging" : state.phase === "bak" ? "Bak" : "Answering";
-        el.statusDetail.textContent = `Room ${cleanRoom(el.roomCode.value)} · ${state.connectedPlayers.length} players`;
+
+        el.statusPill.textContent = state.ended
+          ? "Ended"
+          : state.phase === "judging"
+          ? "Judging"
+          : state.phase === "bak"
+          ? "Bak"
+          : "Answering";
+
+        el.statusDetail.textContent =
+          `Room ${cleanRoom(el.roomCode.value)} · ${state.connectedPlayers.length} players`;
 
         el.entryAction.value = ROUND_ACTIONS[state.round] || "judge_trivia";
+
         const isBak = state.phase === "bak" || Number(state.round) === 4;
         const isPhoto = Number(state.round) === 3 && state.phase !== "judging" && !isBak;
+
         el.questionWrap.hidden = isBak || state.round === 3;
         el.bakQuestionBanner.hidden = !isBak;
         el.textEntryFields.hidden = isPhoto || state.ended;
@@ -582,17 +727,28 @@
 
         el.bakRoundCard.hidden = !isBak && !state.ended;
         el.photoRoundCard.hidden = !(Number(state.round) === 3 || state.photos.length > 0);
+
         el.hostJudgingRow.hidden = !(isHost && state.phase === "judging");
+        el.openNextRoundBtn.disabled = state.phase === "judging" || state.ended;
+        el.startJudgingBtn.disabled = state.phase === "judging" || state.ended;
 
         if (state.judging && state.judging.active) {
           el.judgingBanner.hidden = false;
-          el.judgingProgressLabel.textContent = `Question ${state.judging.index + 1} of ${state.judging.total}`;
-          el.judgingVotesLabel.textContent = `${state.judging.votedCount}/${state.judging.requiredCount} votes`;
-          el.judgingQuestionText.textContent = state.judging.questionText;
+
+          el.judgingProgressLabel.textContent =
+            `All ${state.judging.total} question${state.judging.total === 1 ? "" : "s"} open`;
+
+          el.judgingVotesLabel.textContent =
+            `${state.judging.votedCount}/${state.judging.requiredCount} votes`;
+
+          el.judgingQuestionText.textContent = "";
+
           el.judgingRemainingLabel.textContent = state.judging.remainingVoters.length
             ? `Waiting on: ${state.judging.remainingVoters.join(", ")}`
             : "All votes in";
+
           el.nextQuestionBtn.disabled = !state.judging.allVoted;
+
         } else {
           el.judgingBanner.hidden = true;
         }
@@ -600,121 +756,272 @@
         populateQuestions();
 
         el.poolCountLabel.textContent = `${state.questions.length} questions`;
+
         el.poolList.innerHTML = state.questions.length
-          ? state.questions.map((q) => `<div class="pool-item"><strong>${esc(q.author)}</strong><span>${esc(q.text)}</span></div>`).join("")
+          ? state.questions.map(
+              (q) => `<div class="pool-item"><strong>${esc(q.author)}</strong><span>${esc(q.text)}</span></div>`
+            ).join("")
           : `<div class="detail">No player questions submitted yet.</div>`;
 
-        const activeQ = state.judging?.active ? state.judging : null;
-        const activeQId = normQid(activeQ?.questionId);
-        const activeAction = activeQ?.action || activeQ?.questionKey?.split("::")[0];
+        // ALL QUESTIONS ARE AVAILABLE SIMULTANEOUSLY.
 
-        const queueEntries =
-          state.phase === "judging"
-            ? state.entries.filter((e) => {
-                const matchAction = activeQ ? e.action === activeAction : e.action === "judge_trivia";
-                const matchQ = activeQ ? normQid(e.questionId) === activeQId : true;
-                const notMine = !me || normName(e.player) !== me;
-                return matchAction && matchQ && notMine;
-              })
-            : [];
+        const questions =
+          state.judging?.questions ||
+          state.judgingQuestions ||
+          [];
 
-        const newQueueKey = JSON.stringify([state.sessionId, state.phase, activeQ?.questionKey, me,
-          queueEntries.map((e) => [e.id, e.player, e.answer, e.questionText])]);
+        const groups = state.phase === "judging"
+          ? questions.map((q) => ({
+              ...q,
+              entries: state.entries.filter((e) =>
+                e.action === q.action &&
+                normQid(e.questionId) === normQid(q.questionId) &&
+                (!me || normName(e.player) !== me)
+              )
+            })).filter((q) => q.entries.length)
+          : [];
+
+        const queueEntries = groups.flatMap((q) => q.entries);
+
+        const myVoted = queueEntries.filter((e) =>
+          me && (e.votes || []).some((v) => normName(v.voter) === me)
+        ).length;
+
+        if (state.judging?.active) {
+          el.judgingQuestionText.textContent = me
+            ? `Your votes: ${myVoted}/${queueEntries.length}`
+            : "Enter your Player Name to vote.";
+        }
+
+        // Preserve the actual voting controls during refreshes.
+
+        const newQueueKey = JSON.stringify([
+          state.sessionId,
+          state.phase,
+          me,
+          groups.map((q) => [
+            q.key,
+            q.questionText,
+            q.entries.map((e) => [
+              e.id, e.player, e.answer, e.questionText
+            ])
+          ])
+        ]);
+
         if (newQueueKey !== queueKey) {
           el.peerQueue.innerHTML = queueEntries.length
-            ? queueEntries.map((e) => `
-                <div class="entry" data-entry-id="${esc(e.id)}">
-                  <div class="entry-top">
-                    <strong>${esc(e.player)}</strong>
-                    <span class="vote-status"></span>
+            ? groups.map((q) => `
+                <h3 class="question-group-title">
+                  ${q.action === "judge_trivia" ? "Round 1" : "Round 2"} · ${esc(q.questionText || q.questionId)}
+                </h3>
+
+                ${q.entries.map((e) => `
+                  <div class="entry" data-entry-id="${esc(e.id)}">
+                    <div class="entry-top">
+                      <strong>${esc(e.player)}</strong>
+                      <span class="vote-status"></span>
+                    </div>
+
+                    <div class="entry-question">
+                      ${esc(e.questionText || normQid(e.questionId))}
+                    </div>
+
+                    <div class="entry-answer">${esc(e.answer)}</div>
+                    <div class="reactions" hidden></div>
+
+                    <div class="vote-controls">
+                      <select class="vote-points">
+                        ${[5, 4, 3, 2, 1].map((p) =>
+                          `<option value="${p}" ${p === 3 ? "selected" : ""}>${p} pts</option>`
+                        ).join("")}
+                      </select>
+
+                      <input class="vote-note" type="text" maxlength="160" placeholder="Short note..." />
+
+                      <button type="button" class="primary vote-submit-btn">
+                        Cast Vote
+                      </button>
+                    </div>
                   </div>
-                  <div class="entry-question">${esc(e.questionText || normQid(e.questionId))}</div>
-                  <div class="entry-answer">${esc(e.answer)}</div>
-                  <div class="reactions" hidden></div>
-                  <div class="vote-controls">
-                    <select class="vote-points">
-                      ${[5, 4, 3, 2, 1].map((p) => `<option value="${p}" ${p === 3 ? "selected" : ""}>${p} pts</option>`).join("")}
-                    </select>
-                    <input class="vote-note" type="text" maxlength="160" placeholder="Short note..." />
-                    <button type="button" class="primary vote-submit-btn">Cast Vote</button>
-                  </div>
-                </div>
+                `).join("")}
               `).join("")
-            : `<div class="detail">${state.phase === "judging" ? "No other entries to judge on this question." : `Phase is "${state.phase}" — host must click Start Judging.`}</div>`;
+            : `<div class="detail">${
+                state.phase === "judging"
+                  ? "No other entries to judge."
+                  : `Phase is "${state.phase}" — host must click Start Judging.`
+              }</div>`;
+
           queueKey = newQueueKey;
         }
 
-        const cards = new Map(Array.from(el.peerQueue.querySelectorAll(".entry"), (card) => [card.dataset.entryId, card]));
+        const cards = new Map(
+          Array.from(
+            el.peerQueue.querySelectorAll(".entry"),
+            (card) => [card.dataset.entryId, card]
+          )
+        );
+
         for (const e of queueEntries) {
           const card = cards.get(String(e.id));
-          const myVote = (e.votes || []).find((v) => normName(v.voter) === me);
-          const chips = (e.votes || []).map((v) => `<span class="reaction-chip">${esc(v.voter)}: ${v.points}/5${v.note ? ` — ${esc(v.note)}` : ""}</span>`).join("");
+
+          const myVote = (e.votes || []).find(
+            (v) => normName(v.voter) === me
+          );
+
+          const chips = (e.votes || []).map((v) =>
+            `<span class="reaction-chip">${esc(v.voter)}: ${v.points}/5${v.note ? ` — ${esc(v.note)}` : ""}</span>`
+          ).join("");
+
           card.classList.toggle("voted", Boolean(myVote));
+
           card.querySelector(".vote-status").innerHTML = myVote
             ? `<span class="voted-badge">Voted ${myVote.points}/5</span>`
             : `${e.voteCount ?? (e.votes || []).length} votes`;
+
           const reactions = card.querySelector(".reactions");
           reactions.hidden = !chips;
           reactions.innerHTML = chips;
-          card.querySelector(".vote-submit-btn").textContent = myVote ? "Update Vote" : "Cast Vote";
+
+          card.querySelector(".vote-submit-btn").textContent =
+            myVote ? "Update Vote" : "Cast Vote";
+
           if (!card.dataset.voteDirty) {
             const points = card.querySelector(".vote-points");
             const note = card.querySelector(".vote-note");
-            if (document.activeElement !== points) points.value = String(myVote?.points ?? 3);
-            if (document.activeElement !== note) note.value = myVote?.note || "";
+
+            if (document.activeElement !== points) {
+              points.value = String(myVote?.points ?? 3);
+            }
+
+            if (document.activeElement !== note) {
+              note.value = myVote?.note || "";
+            }
           }
         }
 
-        const mine = me ? state.entries.filter((e) => normName(e.player) === me) : [];
+        const mine = me
+          ? state.entries.filter((e) => normName(e.player) === me)
+          : [];
+
         el.myAnswersCountLabel.textContent = `${mine.length} answers`;
+
         el.myAnswersList.innerHTML = mine.length
-          ? mine.map((e) => `<div class="entry"><div class="entry-question">${esc(e.questionText || normQid(e.questionId))}</div><div class="entry-answer">${esc(e.answer)}</div><div class="detail">${(e.votes || []).length} revealed votes</div></div>`).join("")
+          ? mine.map((e) => `
+              <div class="entry">
+                <div class="entry-question">${esc(e.questionText || normQid(e.questionId))}</div>
+                <div class="entry-answer">${esc(e.answer)}</div>
+                <div class="detail">${(e.votes || []).length} revealed votes</div>
+              </div>
+            `).join("")
           : `<div class="detail">Enter your Player Name to see your answers.</div>`;
 
         const players = collectPlayers();
+
         el.photoCountLabel.textContent = `${state.photos.length} photos`;
+
         el.photoGallery.innerHTML = state.photos.length
           ? state.photos.map((p) => {
               const caps = state.captions.filter((c) => c.photoId === p.id);
+
               return `
                 <div class="photo-card" data-photo-id="${esc(p.id)}">
                   <img src="${esc(p.url)}" alt="Photo by ${esc(p.uploader)}" loading="lazy" />
                   <div class="detail">Uploaded by <strong>${esc(p.uploader)}</strong></div>
                   <div class="caption-list">
                     ${caps.map((c) => {
-                      const sum = (c.votes || []).reduce((a, v) => a + Number(v.points || 0), 0);
+                      const sum = (c.votes || []).reduce(
+                        (a, v) => a + Number(v.points || 0), 0
+                      );
+
                       const canVote = me && normName(c.author) !== me;
-                      return `<div class="caption-item"><div><strong>${esc(c.author)}:</strong> ${esc(c.text)} <span class="detail">(${sum} pts)</span></div>${canVote ? `<div class="row"><button type="button" class="ghost cap-vote-btn" data-cap-id="${esc(c.id)}" data-pts="5">+5</button><button type="button" class="ghost cap-vote-btn" data-cap-id="${esc(c.id)}" data-pts="3">+3</button></div>` : ""}</div>`;
+
+                      return `
+                        <div class="caption-item">
+                          <div>
+                            <strong>${esc(c.author)}:</strong>
+                            ${esc(c.text)}
+                            <span class="detail">(${sum} pts)</span>
+                          </div>
+                          ${canVote ? `
+                            <div class="row">
+                              <button type="button" class="ghost cap-vote-btn" data-cap-id="${esc(c.id)}" data-pts="5">+5</button>
+                              <button type="button" class="ghost cap-vote-btn" data-cap-id="${esc(c.id)}" data-pts="3">+3</button>
+                            </div>
+                          ` : ""}
+                        </div>`;
                     }).join("")}
                   </div>
-                  ${Number(state.round) === 3 && !state.ended ? `<div class="row"><input class="cap-input" type="text" maxlength="160" placeholder="Add caption..." style="flex:1;" /><button type="button" class="primary cap-submit-btn">Caption</button></div>` : ""}
+
+                  ${Number(state.round) === 3 && !state.ended ? `
+                    <div class="row">
+                      <input class="cap-input" type="text" maxlength="160" placeholder="Add caption..." style="flex:1;" />
+                      <button type="button" class="primary cap-submit-btn">Caption</button>
+                    </div>
+                  ` : ""}
                 </div>
               `;
             }).join("")
           : `<div class="detail">No photos uploaded yet.</div>`;
 
-        el.spotlightPlayerSelect.innerHTML = `<option value="">None (off)</option>` + players.map((p) => `<option value="${esc(p)}" ${state.spotlightPlayer === p ? "selected" : ""}>${esc(p)}</option>`).join("");
+        el.spotlightPlayerSelect.innerHTML =
+          `<option value="">None (off)</option>` +
+          players.map((p) =>
+            `<option value="${esc(p)}" ${state.spotlightPlayer === p ? "selected" : ""}>${esc(p)}</option>`
+          ).join("");
+
         el.spotlightBox.hidden = !state.spotlightPlayer && !state.spotlightSpeech;
         el.spotlightIntro.hidden = !state.spotlightPlayer;
-        el.spotlightIntro.textContent = state.spotlightPlayer ? `Spotlight: ${state.spotlightPlayer}` : "";
+        el.spotlightIntro.textContent =
+          state.spotlightPlayer ? `Spotlight: ${state.spotlightPlayer}` : "";
+
         el.spotlightSpeechDisplay.hidden = !state.spotlightSpeech;
-        el.spotlightSpeechDisplay.textContent = state.spotlightSpeech ? `${state.spotlightSpeech.author}: ${state.spotlightSpeech.text}` : "";
-        el.spotlightForm.hidden = !(state.spotlightPlayer && normName(state.spotlightPlayer) === me);
+        el.spotlightSpeechDisplay.textContent =
+          state.spotlightSpeech
+            ? `${state.spotlightSpeech.author}: ${state.spotlightSpeech.text}`
+            : "";
+
+        el.spotlightForm.hidden =
+          !(state.spotlightPlayer && normName(state.spotlightPlayer) === me);
 
         el.bakVoteCountLabel.textContent = `${state.bakVotes.length} votes`;
-        el.bakLeaderLabel.textContent = state.bakLeader ? state.bakLeader.targetPlayer : "Nog geen stemmen";
-        el.bakLeaderVotes.textContent = state.bakLeader ? `${state.bakLeader.votes} votes` : "0 votes";
+
+        el.bakLeaderLabel.textContent =
+          state.bakLeader ? state.bakLeader.targetPlayer : "Nog geen stemmen";
+
+        el.bakLeaderVotes.textContent =
+          state.bakLeader ? `${state.bakLeader.votes} votes` : "0 votes";
+
         el.rerollBakTieBtn.hidden = !state.bakWasTie;
+
         const targets = players.filter((p) => normName(p) !== me);
-        const optsHtml = targets.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+
+        const optsHtml = targets.map((p) =>
+          `<option value="${esc(p)}">${esc(p)}</option>`
+        ).join("");
+
         el.bakVoteTarget.innerHTML = optsHtml;
         el.bakPerfTarget.innerHTML = optsHtml;
-        el.bakPerfList.innerHTML = state.bakPerformances.map((p) => `<div class="pool-item"><strong>${esc(p.targetPlayer)}</strong><span>+${p.score} by ${esc(p.judge)}${p.note ? ` — ${esc(p.note)}` : ""}</span></div>`).join("");
+
+        el.bakPerfList.innerHTML = state.bakPerformances.map((p) =>
+          `<div class="pool-item"><strong>${esc(p.targetPlayer)}</strong><span>+${p.score} by ${esc(p.judge)}${p.note ? ` — ${esc(p.note)}` : ""}</span></div>`
+        ).join("");
 
         el.leaderboardBody.innerHTML = state.players.length
-          ? state.players.map((p, i) => `<tr class="${state.ended && i === 0 ? "winner-row" : ""}"><td>${esc(p.name)}</td><td>${p.r1}</td><td>${p.r2}</td><td>${p.r3}</td><td>${p.r4}</td><td>${p.peer}</td><td><strong>${p.total}</strong></td></tr>`).join("")
+          ? state.players.map((p, i) => `
+              <tr class="${state.ended && i === 0 ? "winner-row" : ""}">
+                <td>${esc(p.name)}</td>
+                <td>${p.r1}</td>
+                <td>${p.r2}</td>
+                <td>${p.r3}</td>
+                <td>${p.r4}</td>
+                <td>${p.peer}</td>
+                <td><strong>${p.total}</strong></td>
+              </tr>
+            `).join("")
           : `<tr><td colspan="7">No scores yet.</td></tr>`;
+
         el.winnerBanner.hidden = !state.ended || !state.players.length;
+
         if (state.ended && state.players.length) {
           el.winnerName.textContent = state.players[0].name;
           el.winnerScore.textContent = `${state.players[0].total} points`;
@@ -728,30 +1035,55 @@
 
       async function pollState() {
         if (isBusy || pollBusy) return;
+
         pollBusy = true;
         const version = requestVersion;
         const viewer = el.playerName.value.trim();
+
         try {
           const base = cleanUrl(el.workerUrl.value);
           const room = cleanRoom(el.roomCode.value);
           const h = {};
           const pass = String(el.gamePass.value || "").trim();
+
           if (pass) h["X-Game-Pass"] = pass;
-          const res = await fetch(`${base}/state?room=${encodeURIComponent(room)}&viewer=${encodeURIComponent(viewer)}`, { headers: h, cache: "no-store" });
+
+          const res = await fetch(
+            `${base}/state?room=${encodeURIComponent(room)}&viewer=${encodeURIComponent(viewer)}`,
+            { headers: h, cache: "no-store" }
+          );
+
           if (res.ok) {
             const data = await res.json();
-            if (!isBusy && version === requestVersion && viewer === el.playerName.value.trim()
-                && room === cleanRoom(el.roomCode.value) && base === cleanUrl(el.workerUrl.value)) applyState(data);
+
+            if (
+              !isBusy &&
+              version === requestVersion &&
+              viewer === el.playerName.value.trim() &&
+              room === cleanRoom(el.roomCode.value) &&
+              base === cleanUrl(el.workerUrl.value)
+            ) {
+              applyState(data);
+            }
           }
-        } catch {} finally { pollBusy = false; }
+        } catch {} finally {
+          pollBusy = false;
+        }
       }
 
       el.questionId.addEventListener("change", populateQuestions);
-      el.playerName.addEventListener("change", () => registerPlayerName(el.playerName.value));
+
+      el.playerName.addEventListener("change", () =>
+        registerPlayerName(el.playerName.value)
+      );
+
       el.entryForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+
         await registerPlayerName(el.playerName.value);
+
         const qId = normQid(el.questionId.value);
+
         const res = await api("post_entry", {
           entryAction: el.entryAction.value,
           player: el.playerName.value.trim(),
@@ -759,120 +1091,240 @@
           questionText: el.questionPreview.textContent,
           answer: el.answerText.value.trim()
         });
-        if (res) { el.answerText.value = ""; log("Entry posted."); }
+
+        if (res) {
+          el.answerText.value = "";
+          log("Entry posted.");
+        }
       });
 
       el.questionPoolForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+
         await registerPlayerName(el.playerName.value);
-        const res = await api("submit_question", { author: el.playerName.value.trim(), text: el.poolQuestionInput.value.trim() });
-        if (res) { el.poolQuestionInput.value = ""; log("Question saved."); }
+
+        const res = await api("submit_question", {
+          author: el.playerName.value.trim(),
+          text: el.poolQuestionInput.value.trim()
+        });
+
+        if (res) {
+          el.poolQuestionInput.value = "";
+          log("Question saved.");
+        }
       });
 
       const markVoteDirty = (e) => {
-        if (e.target.matches(".vote-points, .vote-note")) e.target.closest(".entry").dataset.voteDirty = "1";
+        if (e.target.matches(".vote-points, .vote-note")) {
+          e.target.closest(".entry").dataset.voteDirty = "1";
+        }
       };
+
       el.peerQueue.addEventListener("input", markVoteDirty);
       el.peerQueue.addEventListener("change", markVoteDirty);
+
       el.peerQueue.addEventListener("click", async (e) => {
         const btn = e.target.closest(".vote-submit-btn");
         if (!btn) return;
+
         const card = btn.closest(".entry");
         const entryId = card?.dataset.entryId;
         const points = Number(card.querySelector(".vote-points").value || 3);
         const note = card.querySelector(".vote-note").value.trim();
         const voter = el.playerName.value.trim();
+
         if (!voter) {
           el.playerName.focus();
           return log("Enter your Player Name first to vote.");
         }
-        if (isBusy) return log("Another request is still in progress. Please try again.");
+
+        if (isBusy) {
+          return log("Another request is still in progress. Please try again.");
+        }
+
         btn.disabled = true;
         btn.textContent = "Saving...";
+
         try {
-          const res = await api("cast_vote", { entryId, voter, points, note });
+          const res = await api("cast_vote", {
+            entryId,
+            voter,
+            points,
+            note
+          });
+
           if (res) {
             delete card.dataset.voteDirty;
             log("Vote saved.");
           }
         } finally {
           btn.disabled = false;
-          const saved = state.entries.find((ent) => String(ent.id) === entryId)?.votes?.find((v) => normName(v.voter) === normName(voter));
+
+          const saved = state.entries.find(
+            (ent) => String(ent.id) === entryId
+          )?.votes?.find(
+            (v) => normName(v.voter) === normName(voter)
+          );
+
           btn.textContent = saved ? "Update Vote" : "Cast Vote";
         }
       });
 
       el.photoUploadForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+
         const file = el.photoFileInput.files?.[0];
         if (!file) return;
+
         await registerPlayerName(el.playerName.value);
-        const res = await fetch(`${cleanUrl(el.workerUrl.value)}/upload`, {
-          method: "POST",
-          headers: { "X-Room-Code": cleanRoom(el.roomCode.value), "X-Player-Name": el.playerName.value.trim() || "Guest" },
-          body: await file.arrayBuffer()
-        });
+
+        const res = await fetch(
+          `${cleanUrl(el.workerUrl.value)}/upload`,
+          {
+            method: "POST",
+            headers: {
+              "X-Room-Code": cleanRoom(el.roomCode.value),
+              "X-Player-Name": el.playerName.value.trim() || "Guest"
+            },
+            body: await file.arrayBuffer()
+          }
+        );
+
         const data = await res.json().catch(() => ({}));
-        if (res.ok) { applyState(data); el.photoFileInput.value = ""; log("Photo uploaded."); }
-        else log(`Upload error: ${data.error || res.status}`);
+
+        if (res.ok) {
+          applyState(data);
+          el.photoFileInput.value = "";
+          log("Photo uploaded.");
+        } else {
+          log(`Upload error: ${data.error || res.status}`);
+        }
       });
 
       el.photoGallery.addEventListener("click", async (e) => {
         const capBtn = e.target.closest(".cap-submit-btn");
+
         if (capBtn) {
           const card = capBtn.closest(".photo-card");
           const text = card.querySelector(".cap-input").value.trim();
           if (!text) return;
-          const res = await api("submit_caption", { photoId: card.dataset.photoId, author: el.playerName.value.trim(), text });
+
+          const res = await api("submit_caption", {
+            photoId: card.dataset.photoId,
+            author: el.playerName.value.trim(),
+            text
+          });
+
           if (res) log("Caption posted.");
           return;
         }
+
         const voteBtn = e.target.closest(".cap-vote-btn");
+
         if (voteBtn) {
-          await api("vote_caption", { captionId: voteBtn.dataset.capId, voter: el.playerName.value.trim(), points: Number(voteBtn.dataset.pts || 3) });
+          await api("vote_caption", {
+            captionId: voteBtn.dataset.capId,
+            voter: el.playerName.value.trim(),
+            points: Number(voteBtn.dataset.pts || 3)
+          });
         }
       });
 
       el.bakVoteForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        await api("cast_bak_vote", { voter: el.playerName.value.trim(), targetPlayer: el.bakVoteTarget.value });
+
+        await api("cast_bak_vote", {
+          voter: el.playerName.value.trim(),
+          targetPlayer: el.bakVoteTarget.value
+        });
       });
 
       el.bakPerfForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+
         await api("judge_bak_performance", {
           judge: el.playerName.value.trim(),
           targetPlayer: el.bakPerfTarget.value,
           score: Number(el.bakPerfScore.value || 3),
           note: el.bakPerfNote.value.trim()
         });
+
         el.bakPerfNote.value = "";
       });
 
       el.spotlightForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const res = await api("submit_spotlight_speech", { author: el.playerName.value.trim(), text: el.spotlightText.value.trim() });
-        if (res) { el.spotlightText.value = ""; log("Spotlight shared."); }
+
+        const res = await api("submit_spotlight_speech", {
+          author: el.playerName.value.trim(),
+          text: el.spotlightText.value.trim()
+        });
+
+        if (res) {
+          el.spotlightText.value = "";
+          log("Spotlight shared.");
+        }
       });
 
-      el.hostForm.addEventListener("submit", async (e) => { e.preventDefault(); saveConfig(); await pollState(); });
-      el.openNextRoundBtn.addEventListener("click", () => api("advance_round", {}, true));
-      el.startJudgingBtn.addEventListener("click", () => api("start_judging", {}, true));
-      el.nextQuestionBtn.addEventListener("click", () => api("advance_judging_question", { force: false }, true));
-      el.forceNextQuestionBtn.addEventListener("click", () => api("advance_judging_question", { force: true }, true));
-      el.endSessionBtn.addEventListener("click", () => api("end_session", {}, true));
-      el.setSpotlightBtn.addEventListener("click", () => api("set_spotlight_player", { spotlightPlayer: el.spotlightPlayerSelect.value }, true));
-      el.rerollBakTieBtn.addEventListener("click", () => api("reroll_bak_tie", {}, true));
-      el.resetRoomBtn.addEventListener("click", () => api("reset_room", { players: Number(el.playerCount.value || 10), hostName: el.hostName.value.trim() || "Derk" }, true));
+      el.hostForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        saveConfig();
+        await pollState();
+      });
+
+      el.openNextRoundBtn.addEventListener("click", () =>
+        api("advance_round", {}, true)
+      );
+
+      el.startJudgingBtn.addEventListener("click", () =>
+        api("start_judging", {}, true)
+      );
+
+      el.nextQuestionBtn.addEventListener("click", () =>
+        api("advance_judging_question", { force: false }, true)
+      );
+
+      el.forceNextQuestionBtn.addEventListener("click", () => {
+        if (confirm("Finish judging even though some votes are missing?")) {
+          api("advance_judging_question", { force: true }, true);
+        }
+      });
+
+      el.endSessionBtn.addEventListener("click", () =>
+        api("end_session", {}, true)
+      );
+
+      el.setSpotlightBtn.addEventListener("click", () =>
+        api("set_spotlight_player", {
+          spotlightPlayer: el.spotlightPlayerSelect.value
+        }, true)
+      );
+
+      el.rerollBakTieBtn.addEventListener("click", () =>
+        api("reroll_bak_tie", {}, true)
+      );
+
+      el.resetRoomBtn.addEventListener("click", () =>
+        api("reset_room", {
+          players: Number(el.playerCount.value || 10),
+          hostName: el.hostName.value.trim() || "Derk"
+        }, true)
+      );
+
       el.lockHostBtn.addEventListener("click", () => {
         el.hostCard.hidden = true;
         el.cardsGrid.classList.add("single-col");
-        try { sessionStorage.removeItem(HOST_UNLOCK_KEY); } catch {}
+
+        try {
+          sessionStorage.removeItem(HOST_UNLOCK_KEY);
+        } catch {}
       });
+
       el.copyGuestLinkBtn.addEventListener("click", () => {
         const u = new URL(location.href);
         u.searchParams.set("room", cleanRoom(el.roomCode.value));
         u.searchParams.delete("host");
+
         navigator.clipboard?.writeText(u.toString()).catch(() => {});
         log("Guest link copied.");
       });
