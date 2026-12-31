@@ -233,7 +233,6 @@
   <script>
     (() => {
       const STORAGE_KEY = "ricardis_party_config_v1";
-      const ENTRIES_KEY = "ricardis_party_entries_v1";
       const DEFAULT_WORKER = "https://ricardis-party-judge.derksjoerdsma.workers.dev";
       const TRIVIA_QUESTIONS = {
         q1: "What is the unwritten house rule for the first toast at Café De Blauwe Tak?",
@@ -268,6 +267,7 @@
       };
 
       let currentEntries = [];
+      let isBusy = false;
 
       function cleanUrl(raw) {
         return String(raw || DEFAULT_WORKER).trim().replace(/\/+$/, "") || DEFAULT_WORKER;
@@ -311,23 +311,6 @@
         } catch {}
       }
 
-      function readLocalEntries(room) {
-        try {
-          const all = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "{}");
-          return Array.isArray(all[room]) ? all[room] : [];
-        } catch {
-          return [];
-        }
-      }
-
-      function writeLocalEntries(room, entries) {
-        try {
-          const all = JSON.parse(localStorage.getItem(ENTRIES_KEY) || "{}");
-          all[room] = entries;
-          localStorage.setItem(ENTRIES_KEY, JSON.stringify(all));
-        } catch {}
-      }
-
       function setStatus(text, detail = "", mode = "") {
         if (el.statusPill) {
           el.statusPill.textContent = text;
@@ -338,33 +321,28 @@
         }
       }
 
-      function renderLeaderboard(players, entries = currentEntries) {
-        if (!el.leaderboardBody) return;
-        const peerTotals = {};
-        for (const entry of entries || []) {
-          const name = String(entry.player || "").trim().toLowerCase();
-          if (!name) continue;
-          const sum = (entry.votes || []).reduce((acc, v) => acc + Number(v.points || 0), 0);
-          peerTotals[name] = (peerTotals[name] || 0) + sum;
-        }
+      function applyRoomState(data, fallbackRoom) {
+        currentEntries = Array.isArray(data.entries) ? data.entries : [];
+        const count = Number(data.photoCount ?? (Array.isArray(data.photos) ? data.photos.length : 0));
+        renderPeerQueue(currentEntries);
+        renderLeaderboard(data.players || []);
+        setStatus(`Live: ${count} photos`, `Room ${data.room || fallbackRoom} · Round ${data.round || 1}`, "ok");
+      }
 
+      function renderLeaderboard(players) {
+        if (!el.leaderboardBody) return;
         if (!Array.isArray(players) || players.length === 0) {
-          const localNames = Object.keys(peerTotals);
-          if (localNames.length === 0) {
-            el.leaderboardBody.innerHTML = '<tr><td colspan="6">No scores yet.</td></tr>';
-            return;
-          }
-          el.leaderboardBody.innerHTML = localNames.map((key) => {
-            const p = peerTotals[key];
-            return `<tr><td>${escapeHtml(key)}</td><td>0</td><td>0</td><td>0</td><td>${p}</td><td><strong>${p}</strong></td></tr>`;
-          }).join("");
+          el.leaderboardBody.innerHTML = '<tr><td colspan="6">No scores yet.</td></tr>';
           return;
         }
 
         el.leaderboardBody.innerHTML = players.map((p) => {
-          const peer = Number(p.peer ?? peerTotals[String(p.name || "").trim().toLowerCase()] ?? 0);
-          const total = Number(p.total ?? (Number(p.r1 || 0) + Number(p.r2 || 0) + Number(p.r3 || 0) + peer));
-          return `<tr><td>${escapeHtml(p.name)}</td><td>${Number(p.r1 || 0)}</td><td>${Number(p.r2 || 0)}</td><td>${Number(p.r3 || 0)}</td><td>${peer}</td><td><strong>${total}</strong></td></tr>`;
+          const r1 = Number(p.r1 || 0);
+          const r2 = Number(p.r2 || 0);
+          const r3 = Number(p.r3 || 0);
+          const peer = Number(p.peer || 0);
+          const total = Number(p.total ?? (r1 + r2 + r3 + peer));
+          return `<tr><td>${escapeHtml(p.name)}</td><td>${r1}</td><td>${r2}</td><td>${r3}</td><td>${peer}</td><td><strong>${total}</strong></td></tr>`;
         }).join("");
       }
 
@@ -404,6 +382,7 @@
       }
 
       async function syncRoom() {
+        if (isBusy) return;
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
         setStatus("Syncing...", `Checking ${room}`, "");
@@ -413,17 +392,8 @@
           if (!res.ok || data.ok === false) {
             throw new Error(data.error || `HTTP ${res.status}`);
           }
-          currentEntries = Array.isArray(data.entries) && data.entries.length
-            ? data.entries
-            : readLocalEntries(room);
-          const count = Number(data.photoCount ?? (Array.isArray(data.photos) ? data.photos.length : 0));
-          renderPeerQueue(currentEntries);
-          renderLeaderboard(data.players || [], currentEntries);
-          setStatus(`Live: ${count} photos`, `Room ${data.room || room} · Round ${data.round || 1}`, "ok");
+          applyRoomState(data, room);
         } catch (err) {
-          currentEntries = readLocalEntries(room);
-          renderPeerQueue(currentEntries);
-          renderLeaderboard([], currentEntries);
           setStatus("Idle", `Sync failed: ${err.message || "network error"}`, "err");
         }
       }
@@ -436,6 +406,7 @@
         const players = Number(el.playerCount?.value || 10);
         const hostName = String(el.hostName?.value || "Host").trim();
 
+        isBusy = true;
         if (el.resetRoomBtn) el.resetRoomBtn.disabled = true;
         setStatus("Resetting...", `Clearing ${room}`, "");
 
@@ -458,14 +429,12 @@
           if (!res.ok || data.ok === false) {
             throw new Error(data.error || `HTTP ${res.status}`);
           }
-          currentEntries = [];
-          writeLocalEntries(room, []);
-          renderPeerQueue([]);
-          renderLeaderboard(data.players || [], []);
+          applyRoomState(data, room);
           setStatus(`Live: ${Number(data.photoCount ?? 0)} photos`, `Room ${data.room || room} reset.`, "ok");
         } catch (err) {
           setStatus("Reset failed", err.message || "Request failed", "err");
         } finally {
+          isBusy = false;
           if (el.resetRoomBtn) el.resetRoomBtn.disabled = false;
         }
       }
@@ -480,7 +449,7 @@
         const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
         const pass = String(el.gamePass?.value || "");
-        const action = el.judgeAction?.value || "judge_trivia";
+        const entryAction = el.judgeAction?.value || "judge_trivia";
         const player = String(el.playerName?.value || "").trim();
         const answer = String(el.answerText?.value || "").trim();
         const questionId = el.questionId?.value || "q1";
@@ -488,62 +457,48 @@
 
         if (!player || !answer) return;
 
-        const entry = {
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          player,
-          action,
-          questionId,
-          questionText,
-          answer,
-          aiScore: null,
-          votes: []
-        };
-
+        isBusy = true;
         if (el.judgeBtn) el.judgeBtn.disabled = true;
         if (el.postOnlyBtn) el.postOnlyBtn.disabled = true;
-        if (el.judgeOutput) el.judgeOutput.textContent = useAi ? "Judging with Gemini..." : "Posted to Peer Judging Queue.";
+        if (el.judgeOutput) {
+          el.judgeOutput.textContent = useAi ? "Judging with Gemini..." : "Posting to shared room queue...";
+        }
 
         try {
-          if (useAi) {
-            const res = await fetch(`${base}/`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "X-Game-Pass": pass
-              },
-              body: JSON.stringify({
-                action,
-                room,
-                player,
-                questionId,
-                questionText,
-                answer,
-                pass
-              })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || data.ok === false) {
-              throw new Error(data.error || `HTTP ${res.status}`);
-            }
-            entry.aiScore = data.score ?? null;
-            if (el.judgeOutput) {
-              el.judgeOutput.textContent = `AI Score: ${data.score ?? 0}\n${data.comment || ""}`.trim();
-            }
+          const res = await fetch(`${base}/`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Game-Pass": pass
+            },
+            body: JSON.stringify({
+              action: useAi ? entryAction : "post_entry",
+              entryAction,
+              room,
+              player,
+              questionId,
+              questionText,
+              answer,
+              pass
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || `HTTP ${res.status}`);
           }
-
-          currentEntries = [...readLocalEntries(room), entry];
-          writeLocalEntries(room, currentEntries);
-          renderPeerQueue(currentEntries);
-          if (el.answerText) el.answerText.value = "";
-          if (useAi) await syncRoom();
-        } catch (err) {
-          currentEntries = [...readLocalEntries(room), entry];
-          writeLocalEntries(room, currentEntries);
-          renderPeerQueue(currentEntries);
           if (el.judgeOutput) {
-            el.judgeOutput.textContent = `Error: ${err.message || "Request failed"} (saved locally for peer voting)`;
+            el.judgeOutput.textContent = useAi
+              ? `AI Score: ${data.score ?? 0}\n${data.comment || ""}`.trim()
+              : "Posted to shared Peer Judging Queue.";
+          }
+          if (el.answerText) el.answerText.value = "";
+          applyRoomState(data, room);
+        } catch (err) {
+          if (el.judgeOutput) {
+            el.judgeOutput.textContent = `Error: ${err.message || "Request failed"}`;
           }
         } finally {
+          isBusy = false;
           if (el.judgeBtn) el.judgeBtn.disabled = false;
           if (el.postOnlyBtn) el.postOnlyBtn.disabled = false;
         }
@@ -556,28 +511,30 @@
         const entryId = card?.dataset.entryId;
         const points = Number(card?.querySelector(".vote-points")?.value || 3);
         const note = String(card?.querySelector(".vote-note")?.value || "").trim();
-        const voter = String(el.voterName?.value || "").trim() || "Guest";
+        const voter = String(el.voterName?.value || "").trim();
+
+        if (!entryId) return;
+        if (!voter) {
+          if (el.judgeOutput) el.judgeOutput.textContent = "Enter your name in 'Voting as' first.";
+          return;
+        }
 
         const entry = currentEntries.find((e) => e.id === entryId);
-        if (!entry) return;
-        if (voter.toLowerCase() === String(entry.player || "").toLowerCase()) {
-          if (el.judgeOutput) el.judgeOutput.textContent = "You can't judge your own entry.";
+        if (entry && voter.toLowerCase() === String(entry.player || "").trim().toLowerCase()) {
+          if (el.judgeOutput) el.judgeOutput.textContent = "You can't vote on your own entry.";
           return;
         }
 
         saveConfig();
-        entry.votes = Array.isArray(entry.votes) ? entry.votes : [];
-        entry.votes = entry.votes.filter((v) => String(v.voter || "").toLowerCase() !== voter.toLowerCase());
-        entry.votes.push({ voter, points, note });
-
+        const base = cleanUrl(el.workerUrl?.value);
         const room = cleanRoom(el.roomCode?.value);
-        writeLocalEntries(room, currentEntries);
-        renderPeerQueue(currentEntries);
+        const pass = String(el.gamePass?.value || "");
+
+        isBusy = true;
+        btn.disabled = true;
 
         try {
-          const base = cleanUrl(el.workerUrl?.value);
-          const pass = String(el.gamePass?.value || "");
-          await fetch(`${base}/`, {
+          const res = await fetch(`${base}/`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -587,15 +544,27 @@
               action: "cast_vote",
               room,
               entryId,
-              targetPlayer: entry.player,
               voter,
               points,
               note
             })
           });
-        } catch {}
-
-        await syncRoom();
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          applyRoomState(data, room);
+          if (el.judgeOutput) {
+            el.judgeOutput.textContent = `Vote recorded as ${voter} (${points}/5).`;
+          }
+        } catch (err) {
+          if (el.judgeOutput) {
+            el.judgeOutput.textContent = `Vote failed: ${err.message || "Request failed"}`;
+          }
+        } finally {
+          isBusy = false;
+          btn.disabled = false;
+        }
       }
 
       loadConfig();
@@ -616,6 +585,12 @@
       el.peerQueue?.addEventListener("click", handlePeerVoteClick);
 
       syncRoom();
+
+      setInterval(() => {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+        syncRoom();
+      }, 5000);
     })();
   </script>
 </body>
