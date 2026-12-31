@@ -354,7 +354,10 @@
 
     <section id="photoRoundCard" class="card" hidden>
       <div class="row" style="justify-content:space-between;">
-        <h2>Round 3 · Photo Upload &amp; Caption Battle</h2>
+        <div>
+          <h2 id="photoRoundTitle">Photo Upload (Early Access)</h2>
+          <div id="photoRoundHint" class="detail">Upload your photo now; captions &amp; voting open in Round 3.</div>
+        </div>
         <div id="photoCountLabel" class="detail">0 photos</div>
       </div>
       <form id="photoUploadForm" class="row">
@@ -442,6 +445,8 @@
         submitCard: document.getElementById("submitCard"),
         textEntryFields: document.getElementById("textEntryFields"),
         photoRoundCard: document.getElementById("photoRoundCard"),
+        photoRoundTitle: document.getElementById("photoRoundTitle"),
+        photoRoundHint: document.getElementById("photoRoundHint"),
         photoUploadForm: document.getElementById("photoUploadForm"),
         photoFileInput: document.getElementById("photoFileInput"),
         uploadPhotoBtn: document.getElementById("uploadPhotoBtn"),
@@ -629,14 +634,28 @@
       }
 
       function syncRoundAndFinaleUI() {
-        const isPhotoRound = !isEnded && currentRound === 3;
+        const isPhotoUploadOpen = !isEnded && currentRound <= 3;
+        const isCaptionJudgingOpen = !isEnded && currentRound === 3;
+        const isPhotoOnlySubmitRound = !isEnded && currentRound === 3;
         const isBakRound = !isEnded && currentRound === 4;
         const expectedAction = ROUND_ACTIONS[currentRound] || "judge_trivia";
+
         if (el.entryAction) el.entryAction.value = expectedAction;
-        if (el.textEntryFields) el.textEntryFields.hidden = isPhotoRound;
+        if (el.textEntryFields) el.textEntryFields.hidden = isPhotoOnlySubmitRound;
         if (el.questionWrap) el.questionWrap.style.display = currentRound === 1 || currentRound === 2 ? "grid" : "none";
         if (el.bakTargetWrap) el.bakTargetWrap.hidden = !isBakRound;
-        if (el.answerText) el.answerText.required = !isPhotoRound;
+        if (el.answerText) el.answerText.required = !isPhotoOnlySubmitRound;
+
+        if (el.photoRoundTitle) {
+          el.photoRoundTitle.textContent = isCaptionJudgingOpen
+            ? "Round 3 · Photo Upload & Caption Battle"
+            : "Photo Upload (Open From Round 1)";
+        }
+        if (el.photoRoundHint) {
+          el.photoRoundHint.textContent = isCaptionJudgingOpen
+            ? "Upload photos, add captions, and vote on the funniest caption."
+            : "Upload your photo now so it is ready; captions and voting stay in Round 3.";
+        }
 
         if (el.roundPill) {
           el.roundPill.textContent = isEnded ? "Final" : `Round ${currentRound}`;
@@ -649,9 +668,9 @@
         if (el.endSessionBtn) el.endSessionBtn.disabled = isBusy || isEnded;
 
         if (el.submitCard) el.submitCard.hidden = isEnded;
-        if (el.photoRoundCard) el.photoRoundCard.hidden = !isPhotoRound;
-        if (el.poolCard) el.poolCard.hidden = isEnded || isPhotoRound || isBakRound;
-        if (el.queueCard) el.queueCard.hidden = isEnded || isPhotoRound;
+        if (el.photoRoundCard) el.photoRoundCard.hidden = !isPhotoUploadOpen;
+        if (el.poolCard) el.poolCard.hidden = isEnded || isPhotoOnlySubmitRound || isBakRound;
+        if (el.queueCard) el.queueCard.hidden = isEnded || isPhotoOnlySubmitRound;
         if (el.myAnswersCard) el.myAnswersCard.hidden = isEnded;
 
         const topLeader = currentPlayers[0];
@@ -715,6 +734,8 @@
         }
 
         const me = normalizedPlayerName();
+        const canJudgeCaptions = !isEnded && currentRound === 3;
+
         el.photoGallery.innerHTML = currentPhotos.slice().reverse().map((photo) => {
           const photoCaptions = currentCaptions.filter((c) => c.photoId === photo.id);
           const captionsHtml = photoCaptions.length
@@ -725,20 +746,22 @@
                   ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
                   : "—";
                 const myVote = findMyVoteOn(cap);
-                const voteUi = isMine
-                  ? `<div class="detail">Your caption (can't self-vote) · Avg ${avg} (${votes.length})</div>`
-                  : `<div class="vote-controls" data-caption-id="${escapeHtml(cap.id)}">
-                       ${myVote ? `<span class="voted-badge">Voted ${escapeHtml(String(myVote.points))}/5</span>` : ""}
-                       <select class="caption-vote-points" aria-label="Caption score">
-                         <option value="5"${Number(myVote?.points) === 5 ? " selected" : ""}>5</option>
-                         <option value="4"${Number(myVote?.points) === 4 ? " selected" : ""}>4</option>
-                         <option value="3"${!myVote || Number(myVote?.points) === 3 ? " selected" : ""}>3</option>
-                         <option value="2"${Number(myVote?.points) === 2 ? " selected" : ""}>2</option>
-                         <option value="1"${Number(myVote?.points) === 1 ? " selected" : ""}>1</option>
-                       </select>
-                       <button type="button" class="ghost vote-caption-btn">${myVote ? "Update" : "Vote"}</button>
-                       <span class="detail">Avg ${avg} (${votes.length})</span>
-                     </div>`;
+                const voteUi = !canJudgeCaptions
+                  ? `<div class="detail">Judging opens in Round 3</div>`
+                  : isMine
+                    ? `<div class="detail">Your caption (can't self-vote) · Avg ${avg} (${votes.length})</div>`
+                    : `<div class="vote-controls" data-caption-id="${escapeHtml(cap.id)}">
+                         ${myVote ? `<span class="voted-badge">Voted ${escapeHtml(String(myVote.points))}/5</span>` : ""}
+                         <select class="caption-vote-points" aria-label="Caption score">
+                           <option value="5"${Number(myVote?.points) === 5 ? " selected" : ""}>5</option>
+                           <option value="4"${Number(myVote?.points) === 4 ? " selected" : ""}>4</option>
+                           <option value="3"${!myVote || Number(myVote?.points) === 3 ? " selected" : ""}>3</option>
+                           <option value="2"${Number(myVote?.points) === 2 ? " selected" : ""}>2</option>
+                           <option value="1"${Number(myVote?.points) === 1 ? " selected" : ""}>1</option>
+                         </select>
+                         <button type="button" class="ghost vote-caption-btn">${myVote ? "Update" : "Vote"}</button>
+                         <span class="detail">Avg ${avg} (${votes.length})</span>
+                       </div>`;
                 return `
                   <div class="caption-item">
                     <div><strong>${escapeHtml(cap.text)}</strong> <span class="detail">by ${escapeHtml(cap.author)}</span></div>
@@ -746,17 +769,21 @@
                   </div>
                 `;
               }).join("")
-            : '<div class="detail">No captions yet—add the first one.</div>';
+            : `<div class="detail">${canJudgeCaptions ? "No captions yet—add the first one." : "Saved for Round 3 judging."}</div>`;
+
+          const captionFormHtml = canJudgeCaptions
+            ? `<div class="row" style="gap:6px;">
+                 <input class="caption-input" type="text" maxlength="220" placeholder="Write a funny caption..." style="flex:1;min-width:160px;" />
+                 <button type="button" class="ghost add-caption-btn">Caption</button>
+               </div>`
+            : "";
 
           return `
             <div class="photo-card" data-photo-id="${escapeHtml(photo.id)}">
               <img src="${escapeHtml(photo.url)}" alt="Photo by ${escapeHtml(photo.uploader)}" loading="lazy" />
               <div class="detail">Uploaded by <strong>${escapeHtml(photo.uploader)}</strong></div>
               <div class="caption-list">${captionsHtml}</div>
-              <div class="row" style="gap:6px;">
-                <input class="caption-input" type="text" maxlength="220" placeholder="Write a funny caption..." style="flex:1;min-width:160px;" />
-                <button type="button" class="ghost add-caption-btn">Caption</button>
-              </div>
+              ${captionFormHtml}
             </div>
           `;
         }).join("");
@@ -989,7 +1016,7 @@
 
       async function uploadPhoto(event) {
         event.preventDefault();
-        if (isEnded) return;
+        if (isEnded || currentRound > 3) return;
         const uploader = String(el.playerName?.value || "").trim();
         const file = el.photoFileInput?.files?.[0];
         if (!uploader || !file) return;
@@ -1016,6 +1043,11 @@
           if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
           if (el.photoFileInput) el.photoFileInput.value = "";
           applyRoomState(data, room);
+          if (el.activityLog) {
+            el.activityLog.textContent = currentRound === 3
+              ? `Uploaded ${uploader}'s photo for Round 3 captions.`
+              : `Uploaded ${uploader}'s photo early—judging opens in Round 3.`;
+          }
         } catch (err) {
           if (el.activityLog) el.activityLog.textContent = `Upload failed: ${err.message || "Request failed"}`;
         } finally {
@@ -1025,7 +1057,7 @@
       }
 
       async function handlePhotoGalleryClick(event) {
-        if (isEnded) return;
+        if (isEnded || currentRound !== 3) return;
         const author = String(el.playerName?.value || "").trim();
         if (!author) return;
         await registerPlayerName(author);
