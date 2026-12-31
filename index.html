@@ -446,7 +446,7 @@
       </div>
 
       <div id="spotlightBox" class="spotlight-box" hidden>
-        <div id="spotlightIntro" class="detail" style="color:var(--accent-2);font-weight:600;"></div>
+        <div id="spotlightIntro" class="detail" style="color:var(--accent-2);font-weight:600;" hidden></div>
         <div id="spotlightSpeechDisplay" class="entry-answer" hidden></div>
         <form id="spotlightForm" style="display:grid;gap:8px;" hidden>
           <label for="spotlightText">
@@ -790,20 +790,25 @@
         const selected = String(currentSpotlightPlayer || "").trim();
         const me = normalizedPlayerName();
         const isSelectedPlayer = Boolean(selected && me && normName(selected) === me);
-        const speechText = String(currentSpotlightSpeech?.text || "").trim();
+        const hasShared = Boolean(String(currentSpotlightSpeech?.text || "").trim());
 
-        if (el.spotlightBox) el.spotlightBox.hidden = !(isPhotoRound && selected);
+        if (el.spotlightBox) {
+          el.spotlightBox.hidden = !(isPhotoRound && selected && (hasShared || isSelectedPlayer));
+        }
         if (!isPhotoRound || !selected) return;
 
         if (el.spotlightIntro) {
-          el.spotlightIntro.textContent = `${selected} was given the opportunity to talk about himself as we know he likes to do`;
+          el.spotlightIntro.hidden = !hasShared;
+          el.spotlightIntro.textContent = hasShared
+            ? `${selected} was given the opportunity to talk about himself as we know he likes to do`
+            : "";
         }
         if (el.spotlightSpeechDisplay) {
-          el.spotlightSpeechDisplay.hidden = !speechText;
-          el.spotlightSpeechDisplay.textContent = speechText;
+          el.spotlightSpeechDisplay.hidden = true;
+          el.spotlightSpeechDisplay.textContent = "";
         }
         if (el.spotlightForm) {
-          el.spotlightForm.hidden = !isSelectedPlayer;
+          el.spotlightForm.hidden = !isSelectedPlayer || hasShared;
         }
       }
 
