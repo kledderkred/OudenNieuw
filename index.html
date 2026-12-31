@@ -348,13 +348,10 @@
               Question
               <select id="questionId" name="questionId"></select>
             </label>
-            <label id="bakTargetWrap" for="bakTargetPlayer" hidden>
-              Nomineer iemand (verbonden spelers)
-              <select id="bakTargetPlayer" name="bakTargetPlayer"></select>
-            </label>
+            <div id="bakQuestionBanner" class="detail" hidden>Vraag: Wie moet er een bak trekken?</div>
             <label for="answerText">
-              Answer / Motivation
-              <textarea id="answerText" name="answerText" rows="3" required placeholder="Type answer or why they should pull a bak..."></textarea>
+              Answer
+              <textarea id="answerText" name="answerText" rows="3" required placeholder="Type your answer..."></textarea>
             </label>
             <button type="submit" id="submitBtn" class="primary">Post Entry</button>
           </div>
@@ -367,17 +364,21 @@
       <div class="row" style="justify-content:space-between;">
         <div>
           <h2>Round 4 · Bak Vote &amp; Performance Judging</h2>
-          <div class="detail">Vote who pulls the bak (no entry voting). After the bak, rate their performance.</div>
+          <div class="detail">Vote who pulls the bak (no entry voting). Ties are resolved randomly.</div>
         </div>
         <div id="bakVoteCountLabel" class="detail">0 votes</div>
       </div>
 
       <div class="bak-leader-box">
         <div>
-          <div class="detail" style="color:#fde68a;font-weight:700;">MOST VOTED TO PULL A BAK</div>
+          <div class="detail" style="color:#fde68a;font-weight:700;">MOST VOTED TO BAK TREKKEN</div>
           <strong id="bakLeaderLabel" style="font-size:1.15rem;">Nog geen stemmen</strong>
+          <div id="bakTieNote" class="detail" hidden></div>
         </div>
-        <div id="bakLeaderVotes" class="detail">0 votes</div>
+        <div class="row" style="gap:8px;">
+          <button type="button" id="rerollBakTieBtn" class="ghost" hidden>Re-roll Tie</button>
+          <div id="bakLeaderVotes" class="detail">0 votes</div>
+        </div>
       </div>
 
       <div id="bakTallyList" class="pool-list"></div>
@@ -500,6 +501,8 @@
         bakRoundCard: document.getElementById("bakRoundCard"),
         bakVoteCountLabel: document.getElementById("bakVoteCountLabel"),
         bakLeaderLabel: document.getElementById("bakLeaderLabel"),
+        bakTieNote: document.getElementById("bakTieNote"),
+        rerollBakTieBtn: document.getElementById("rerollBakTieBtn"),
         bakLeaderVotes: document.getElementById("bakLeaderVotes"),
         bakTallyList: document.getElementById("bakTallyList"),
         bakVoteForm: document.getElementById("bakVoteForm"),
@@ -553,8 +556,7 @@
         entryAction: document.getElementById("entryAction"),
         questionWrap: document.getElementById("questionWrap"),
         questionId: document.getElementById("questionId"),
-        bakTargetWrap: document.getElementById("bakTargetWrap"),
-        bakTargetPlayer: document.getElementById("bakTargetPlayer"),
+        bakQuestionBanner: document.getElementById("bakQuestionBanner"),
         answerText: document.getElementById("answerText"),
         roundPill: document.getElementById("roundPill"),
         statusPill: document.getElementById("statusPill"),
@@ -578,6 +580,8 @@
       let currentBakVotes = [];
       let currentBakTally = [];
       let currentBakLeader = null;
+      let currentBakTiedPlayers = [];
+      let currentBakWasTie = false;
       let currentBakPerformances = [];
       let isBusy = false;
 
@@ -668,7 +672,6 @@
           if (prev && list.includes(prev)) selectEl.value = prev;
         };
 
-        fill(el.bakTargetPlayer, "Nog geen spelers verbonden");
         fill(el.bakVoteTarget, "Nog geen spelers verbonden");
         fill(el.bakPerfTarget, "Nog geen spelers verbonden", currentBakLeader?.targetPlayer || "");
       }
@@ -680,6 +683,19 @@
         }
         if (el.bakLeaderLabel) {
           el.bakLeaderLabel.textContent = currentBakLeader ? currentBakLeader.targetPlayer : "Nog geen stemmen";
+        }
+        if (el.bakTieNote) {
+          if (currentBakWasTie && currentBakTiedPlayers.length > 1) {
+            const names = currentBakTiedPlayers.map((r) => r.targetPlayer).join(" & ");
+            el.bakTieNote.textContent = `Tie between ${names} — randomly selected ${currentBakLeader?.targetPlayer || ""}.`;
+            el.bakTieNote.hidden = false;
+          } else {
+            el.bakTieNote.hidden = true;
+          }
+        }
+        if (el.rerollBakTieBtn) {
+          const isHostVisible = el.hostCard && !el.hostCard.hidden;
+          el.rerollBakTieBtn.hidden = !(currentBakWasTie && currentBakTiedPlayers.length > 1 && isHostVisible);
         }
         if (el.bakLeaderVotes) {
           const v = Number(currentBakLeader?.votes || 0);
@@ -747,7 +763,7 @@
         if (el.entryAction) el.entryAction.value = expectedAction;
         if (el.textEntryFields) el.textEntryFields.hidden = isPhotoOnlySubmitRound;
         if (el.questionWrap) el.questionWrap.style.display = currentRound === 1 || currentRound === 2 ? "grid" : "none";
-        if (el.bakTargetWrap) el.bakTargetWrap.hidden = !isBakRound;
+        if (el.bakQuestionBanner) el.bakQuestionBanner.hidden = !isBakRound;
         if (el.bakRoundCard) el.bakRoundCard.hidden = !isBakRound;
         if (el.answerText) el.answerText.required = !isPhotoOnlySubmitRound;
 
@@ -910,6 +926,7 @@
           el.hostCard.style.display = visible ? "grid" : "none";
         }
         if (el.cardsGrid) el.cardsGrid.classList.toggle("single-col", !visible);
+        renderBakRound();
         if (persist) {
           try {
             if (visible) localStorage.setItem(HOST_UNLOCK_KEY, "1");
@@ -977,6 +994,8 @@
         currentBakVotes = Array.isArray(data.bakVotes) ? data.bakVotes : [];
         currentBakTally = Array.isArray(data.bakTally) ? data.bakTally : [];
         currentBakLeader = data.bakLeader || null;
+        currentBakTiedPlayers = Array.isArray(data.bakTiedPlayers) ? data.bakTiedPlayers : [];
+        currentBakWasTie = Boolean(data.bakWasTie);
         currentBakPerformances = Array.isArray(data.bakPerformances) ? data.bakPerformances : [];
 
         populateBakTargetSelects();
@@ -1034,14 +1053,13 @@
             : "—";
           const notes = votes.map((v) => String(v?.note || "").trim()).filter(Boolean);
           const questionText = resolveQuestionText(entry);
-          const targetLine = entry.targetPlayer ? ` → Bak voor <strong>${escapeHtml(entry.targetPlayer)}</strong>` : "";
           const reactionsHtml = notes.length
             ? `<div class="reactions">${notes.map((n) => `<span class="reaction-chip">"${escapeHtml(n)}"</span>`).join("")}</div>`
             : `<div class="detail">No one-liner reactions yet.</div>`;
           return `
             <div class="entry">
               <div class="entry-top">
-                <span><strong>${escapeHtml(entry.player)}</strong>${targetLine} · ${escapeHtml(entry.questionId || "Entry")}</span>
+                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(entry.questionId || "Entry")}</span>
                 <span>Peer avg: ${avg} (${votes.length} votes)</span>
               </div>
               ${questionText ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>` : ""}
@@ -1077,8 +1095,8 @@
             return `
               <div class="entry" data-entry-id="${escapeHtml(entry.id)}">
                 <div class="entry-top">
-                  <span><strong>${escapeHtml(entry.player)}</strong> · Bak: <strong>${escapeHtml(entry.targetPlayer || "?")}</strong></span>
-                  <span class="detail">Nomination (vote in Round 4 panel)</span>
+                  <span><strong>${escapeHtml(entry.player)}</strong> · Round 4 Bak</span>
+                  <span class="detail">No entry voting</span>
                 </div>
                 ${questionText ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>` : ""}
                 <div class="entry-answer">${escapeHtml(entry.answer)}</div>
@@ -1460,12 +1478,7 @@
         const player = String(el.playerName?.value || "").trim();
         const answer = String(el.answerText?.value || "").trim();
         const questionId = entryAction === "judge_bak" ? "bak" : (el.questionId?.value || "q1");
-        const targetPlayer = entryAction === "judge_bak" ? String(el.bakTargetPlayer?.value || "").trim() : "";
         if (!player || !answer) return;
-        if (entryAction === "judge_bak" && !targetPlayer) {
-          if (el.activityLog) el.activityLog.textContent = "Kies eerst een speler voor Round 4.";
-          return;
-        }
         await registerPlayerName(player);
 
         const poolItem = currentQuestions.find((q) => q.id === questionId);
@@ -1486,7 +1499,6 @@
               entryAction,
               room,
               player,
-              targetPlayer,
               questionId,
               questionText,
               answer
@@ -1553,6 +1565,7 @@
       el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, false));
       el.openNextRoundBtn?.addEventListener("click", () => hostAction("advance_round"));
       el.endSessionBtn?.addEventListener("click", () => hostAction("end_session"));
+      el.rerollBakTieBtn?.addEventListener("click", () => hostAction("reroll_bak_tie"));
       el.hostForm?.addEventListener("submit", (e) => {
         e.preventDefault();
         saveConfig();
