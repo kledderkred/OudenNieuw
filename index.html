@@ -792,7 +792,7 @@
 
       function updateQuestionPreview() {
         if (!el.questionPreview || !el.questionId) return;
-        const mode = el.entryAction?.value;
+        const mode = el.entryAction?.value || "judge_trivia";
         const qid = String(el.questionId.value || "");
         if (mode === "judge_round2") {
           const item = currentQuestions.find((q) => q.id === qid);
@@ -801,7 +801,35 @@
             : "No Round 2 questions in pool yet.";
           return;
         }
-        el.questionPreview.textContent = TRIVIA_QUESTIONS[qid] || "";
+        el.questionPreview.textContent = TRIVIA_QUESTIONS[qid] || TRIVIA_QUESTIONS.q1 || "";
+      }
+
+      function populateQuestionSelect() {
+        if (!el.questionId) return;
+        const prev = el.questionId.value;
+        const mode = el.entryAction?.value || "judge_trivia";
+
+        if (mode === "judge_round2") {
+          if (!currentQuestions.length) {
+            el.questionId.innerHTML = '<option value="">No Round 2 questions in pool yet</option>';
+            updateQuestionPreview();
+            return;
+          }
+          el.questionId.innerHTML = currentQuestions.map((q) =>
+            `<option value="${escapeHtml(q.id)}">${escapeHtml(q.author)} — ${escapeHtml(q.text)}</option>`
+          ).join("");
+        } else {
+          el.questionId.innerHTML = Object.entries(TRIVIA_QUESTIONS).map(([id, text]) =>
+            `<option value="${escapeHtml(id)}">${escapeHtml(id)} — ${escapeHtml(text)}</option>`
+          ).join("");
+        }
+
+        if (prev && Array.from(el.questionId.options).some((o) => o.value === prev)) {
+          el.questionId.value = prev;
+        } else if (el.questionId.options.length > 0) {
+          el.questionId.selectedIndex = 0;
+        }
+        updateQuestionPreview();
       }
 
       function populateSpotlightSelect() {
@@ -1072,14 +1100,13 @@
         }
         if (el.endSessionBtn) el.endSessionBtn.disabled = isBusy || isEnded;
 
-        // Keep Submit Entry and Question Pool visible during answering & judging; hide only at end or Bak
         if (el.submitCard) el.submitCard.hidden = isEnded || isBakRound;
         if (el.photoRoundCard) el.photoRoundCard.hidden = !isPhotoUploadOpen;
         if (el.poolCard) el.poolCard.hidden = isEnded || isPhotoOnlySubmitRound || isBakRound;
         if (el.queueCard) el.queueCard.hidden = isEnded || isBakRound;
         if (el.myAnswersCard) el.myAnswersCard.hidden = isEnded;
 
-        updateQuestionPreview();
+        populateQuestionSelect();
         syncAlreadyAnsweredUI();
         renderSpotlightUI();
 
@@ -1098,30 +1125,6 @@
             }
           }
         }
-      }
-
-      function populateQuestionSelect() {
-        if (!el.questionId || !el.entryAction) return;
-        const prev = el.questionId.value;
-        const mode = el.entryAction.value;
-        if (mode === "judge_round2") {
-          if (!currentQuestions.length) {
-            el.questionId.innerHTML = '<option value="">No Round 2 questions in pool yet</option>';
-            updateQuestionPreview();
-            return;
-          }
-          el.questionId.innerHTML = currentQuestions.map((q) =>
-            `<option value="${escapeHtml(q.id)}">${escapeHtml(q.author)} — ${escapeHtml(q.text)}</option>`
-          ).join("");
-        } else {
-          el.questionId.innerHTML = Object.entries(TRIVIA_QUESTIONS).map(([id, text]) =>
-            `<option value="${escapeHtml(id)}">${escapeHtml(id)} — ${escapeHtml(text)}</option>`
-          ).join("");
-        }
-        if (prev && Array.from(el.questionId.options).some((o) => o.value === prev)) {
-          el.questionId.value = prev;
-        }
-        updateQuestionPreview();
       }
 
       function renderQuestionPool(questions) {
@@ -1896,6 +1899,10 @@
 
       loadConfig();
       applyUrlParams();
+      if (el.entryAction && !el.entryAction.value) {
+        el.entryAction.value = "judge_trivia";
+      }
+      populateQuestionSelect();
       syncRoundAndFinaleUI();
 
       el.questionId?.addEventListener("change", () => {
