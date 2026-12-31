@@ -606,6 +606,7 @@
         leaderboardBody: document.getElementById("leaderboardBody")
       };
 
+      let currentSessionId = "";
       let currentRound = 1;
       let isEnded = false;
       let playerLocked = false;
@@ -635,6 +636,10 @@
 
       function playerStorageKey(room = cleanRoom(el.roomCode?.value)) {
         return `ricardis_player_name_${room}`;
+      }
+
+      function sessionStorageKey(room = cleanRoom(el.roomCode?.value)) {
+        return `ricardis_session_id_${room}`;
       }
 
       function escapeHtml(str) {
@@ -668,7 +673,10 @@
         const alreadyLocked = playerLocked && normName(el.playerName?.value) === normName(clean);
         if (el.playerName) el.playerName.value = clean;
         playerLocked = true;
-        try { localStorage.setItem(playerStorageKey(), clean); } catch {}
+        try {
+          localStorage.setItem(playerStorageKey(), clean);
+          if (currentSessionId) localStorage.setItem(sessionStorageKey(), currentSessionId);
+        } catch {}
         syncPlayerLockUI();
         populateBakTargetSelects();
         populateSpotlightSelect();
@@ -1112,6 +1120,8 @@
             if (saved.gamePass && el.gamePass) el.gamePass.value = saved.gamePass;
           }
           const lockedName = String(localStorage.getItem(playerStorageKey()) || "").trim();
+          const savedSession = String(localStorage.getItem(sessionStorageKey()) || "").trim();
+          if (savedSession) currentSessionId = savedSession;
           if (lockedName && el.playerName) {
             el.playerName.value = lockedName;
             playerLocked = true;
@@ -1129,6 +1139,22 @@
       }
 
       function applyRoomState(data, fallbackRoom) {
+        const roomKey = cleanRoom(data.room || fallbackRoom);
+        const incomingSessionId = String(data.sessionId || "").trim();
+        let savedSessionId = "";
+        try { savedSessionId = String(localStorage.getItem(sessionStorageKey(roomKey)) || "").trim(); } catch {}
+
+        if (incomingSessionId && savedSessionId && incomingSessionId !== savedSessionId) {
+          playerLocked = false;
+          if (el.playerName) el.playerName.value = "";
+          try { localStorage.removeItem(playerStorageKey(roomKey)); } catch {}
+          syncPlayerLockUI();
+        }
+        if (incomingSessionId) {
+          currentSessionId = incomingSessionId;
+          try { localStorage.setItem(sessionStorageKey(roomKey), incomingSessionId); } catch {}
+        }
+
         currentRound = [1, 2, 3, 4].includes(Number(data.round)) ? Number(data.round) : 1;
         isEnded = Boolean(data.ended);
         currentPlayers = Array.isArray(data.players) ? data.players : [];
