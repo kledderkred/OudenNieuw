@@ -361,7 +361,7 @@
         <div id="photoCountLabel" class="detail">0 photos</div>
       </div>
       <form id="photoUploadForm" class="row">
-        <input id="photoFileInput" type="file" accept="image/*" capture="environment" style="flex:1;min-width:220px;" required />
+        <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" style="flex:1;min-width:220px;" required />
         <button type="submit" id="uploadPhotoBtn" class="primary">Upload Photo</button>
       </form>
       <div id="photoGallery" class="photo-grid">
@@ -1000,26 +1000,66 @@
         }).join("");
       }
 
-      async function compressImageToJpeg(file) {
-        const bitmap = await createImageBitmap(file);
+      function drawSourceToJpegBlob(source, width, height) {
         const maxDim = 1280;
-        const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+        const scale = Math.min(1, maxDim / Math.max(width, height));
         const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
         const ctx = canvas.getContext("2d");
-        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        return await new Promise((resolve, reject) => {
-          canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Compression failed"))), "image/jpeg", 0.82);
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+        return new Promise((resolve, reject) => {
+          canvas.toBlob(
+            (blob) => (blob ? resolve(blob) : reject(new Error("Canvas JPEG conversion failed"))),
+            "image/jpeg",
+            0.82
+          );
         });
+      }
+
+      async function compressImageToJpeg(file) {
+        if (typeof createImageBitmap === "function") {
+          try {
+            const bitmap = await createImageBitmap(file);
+            try {
+              return await drawSourceToJpegBlob(bitmap, bitmap.width, bitmap.height);
+            } finally {
+              if (typeof bitmap.close === "function") bitmap.close();
+            }
+          } catch {}
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const elImg = new Image();
+            elImg.onload = () => resolve(elImg);
+            elImg.onerror = () => reject(new Error("Unsupported image format on this device"));
+            elImg.src = objectUrl;
+          });
+          return await drawSourceToJpegBlob(img, img.naturalWidth || 1280, img.naturalHeight || 960);
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
       }
 
       async function uploadPhoto(event) {
         event.preventDefault();
-        if (isEnded || currentRound > 3) return;
+        if (isEnded || currentRound > 3) {
+          if (el.activityLog) el.activityLog.textContent = "Photo uploads are closed.";
+          return;
+        }
         const uploader = String(el.playerName?.value || "").trim();
         const file = el.photoFileInput?.files?.[0];
-        if (!uploader || !file) return;
+        if (!uploader) {
+          if (el.activityLog) el.activityLog.textContent = "Enter your Player Name before uploading a photo.";
+          el.playerName?.focus();
+          return;
+        }
+        if (!file) {
+          if (el.activityLog) el.activityLog.textContent = "Choose a photo first.";
+          return;
+        }
         await registerPlayerName(uploader);
 
         saveConfig();
@@ -1028,6 +1068,7 @@
 
         isBusy = true;
         if (el.uploadPhotoBtn) el.uploadPhotoBtn.disabled = true;
+        if (el.activityLog) el.activityLog.textContent = "Uploading photo...";
         try {
           const blob = await compressImageToJpeg(file);
           const res = await fetch(`${base}/upload?room=${encodeURIComponent(room)}`, {
