@@ -125,4 +125,151 @@
       padding: 7px 12px;
       border-radius: 999px;
       background: var(--pill-bg);
-      border: 1px solid
+      border: 1px solid var(--card-border);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .pill.ok { color: var(--ok); border-color: var(--ok); }
+    .pill.warn { color: var(--warn); border-color: var(--warn); }
+    .pill.err { color: var(--err); border-color: var(--err); }
+
+    .scoreboard-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(184, 211, 238, 0.2);
+    }
+
+    th { color: var(--muted); font-size: 0.9rem; }
+
+    .log {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>New Year &amp; Ricardis Party Game</h1>
+
+    <section class="card" id="login-card">
+      <form id="hostForm" autocomplete="off">
+        <div class="grid-3">
+          <div>
+            <label for="roomCode">Room Code</label>
+            <input id="roomCode" name="roomCode" type="text" placeholder="NY2027" />
+          </div>
+          <div>
+            <label for="playerName">Your Name</label>
+            <input id="playerName" name="playerName" type="text" placeholder="Derk" />
+          </div>
+          <div>
+            <label for="playerCount">Players in Room (5–20)</label>
+            <input id="playerCount" name="playerCount" type="number" min="5" max="20" value="10" />
+          </div>
+        </div>
+
+        <details open>
+          <summary>Host / Link Settings (auto-filled from invite link)</summary>
+          <div class="grid-2">
+            <div>
+              <label for="workerUrl">Worker URL</label>
+              <input id="workerUrl" name="workerUrl" type="url"
+                     placeholder="https://ricardis-party-judge.derksjoerdsma.workers.dev" />
+            </div>
+            <div>
+              <label for="gamePass">Room Pass</label>
+              <input id="gamePass" name="gamePass" type="password" autocomplete="off" />
+            </div>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button type="button" id="copyJoinBtn" class="secondary">Copy Join Link</button>
+          <button type="button" id="resetRoomBtn">Reset Room</button>
+          <span id="statusPill" class="pill warn">Idle</span>
+        </div>
+        <div id="statusDetail" class="log"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="scoreboard-head">
+        <strong id="roundLabel">Merged Scoreboard (Round 1 of 3)</strong>
+        <div class="actions" style="margin:0;">
+          <button type="button" id="prevRoundBtn" class="secondary">Host: Prev Round</button>
+          <button type="button" id="nextRoundBtn" class="active">Host: Next Round</button>
+          <button type="button" id="podiumBtn" class="secondary">Show Podium</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>R1 (scaled)</th>
+            <th>R2 (0-100)</th>
+            <th>R3 (0-50)</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="scoreboardBody">
+          <tr><td colspan="5" style="color:var(--muted);">No players synced yet.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const qs = new URLSearchParams(location.search);
+      const el = (id) => document.getElementById(id);
+
+      const roomInput = el("roomCode");
+      const nameInput = el("playerName");
+      const countInput = el("playerCount");
+      const workerInput = el("workerUrl");
+      const passInput = el("gamePass");
+      const pill = el("statusPill");
+      const detail = el("statusDetail");
+
+      const DEFAULT_WORKER = "https://ricardis-party-judge.derksjoerdsma.workers.dev";
+      roomInput.value = (qs.get("room") || localStorage.getItem("party_room") || "NY2027").trim();
+      nameInput.value = qs.get("name") || localStorage.getItem("party_name") || "";
+      countInput.value = qs.get("players") || localStorage.getItem("party_players") || "10";
+      workerInput.value = cleanUrl(qs.get("worker") || localStorage.getItem("party_worker") || DEFAULT_WORKER);
+      if (qs.get("pass")) passInput.value = qs.get("pass");
+
+      let round = 1;
+      let pollTimer = null;
+
+      function cleanUrl(u) {
+        return (u || "").trim().replace(/\/+$/, "");
+      }
+
+      function setStatus(text, kind, msg) {
+        pill.textContent = text;
+        pill.className = `pill ${kind || ""}`.trim();
+        if (msg !== undefined) detail.textContent = msg;
+      }
+
+      function savePrefs() {
+        workerInput.value = cleanUrl(workerInput.value);
+        localStorage.setItem("party_room", roomInput.value.trim() || "NY2027");
+        localStorage.setItem("party_name", nameInput.value.trim());
+        localStorage.setItem("
