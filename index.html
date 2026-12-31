@@ -110,6 +110,18 @@
       min-height: 52px;
       color: var(--muted);
     }
+    .pool-list { display: grid; gap: 8px; }
+    .pool-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .queue { display: grid; gap: 10px; }
     .entry {
       background: var(--bg);
@@ -177,25 +189,20 @@
         <h2>Submit Entry</h2>
         <form id="entryForm" autocomplete="off" style="display:grid;gap:10px;">
           <label for="playerName">
-            Player Name (also used for peer voting)
+            Player Name (also used for peer voting &amp; your 1 question)
             <input id="playerName" name="playerName" type="text" autocomplete="off" placeholder="e.g. Joost" required />
           </label>
           <label for="entryAction">
             Challenge Type
             <select id="entryAction" name="entryAction">
               <option value="judge_trivia">Round 1: Ricardis Trivia</option>
+              <option value="judge_round2">Round 2: Player Question Pool</option>
               <option value="judge_new_year_photo">Round 3: New Year Photo Caption</option>
             </select>
           </label>
           <label id="questionWrap" for="questionId">
-            Trivia Question
-            <select id="questionId" name="questionId">
-              <option value="q1">q1 — What is the unwritten house rule for the first toast at Café De Blauwe Tak?</option>
-              <option value="q2">q2 — If Ricardishof had an official New Year's Eve dress code or prop, what would it be?</option>
-              <option value="q3">q3 — What is the most dramatic way a midnight toast at De Blauwe Tak could go off the rails?</option>
-              <option value="q4">q4 — Who is the regular at Ricardishof who claims they invented a New Year tradition nobody remembers?</option>
-              <option value="q5">q5 — What is the best 1-sentence excuse for still holding a full glass at 00:01?</option>
-            </select>
+            Question
+            <select id="questionId" name="questionId"></select>
           </label>
           <label for="answerText">
             Answer / Caption
@@ -206,6 +213,20 @@
         <div id="activityLog" class="log">Ready for peer entries.</div>
       </section>
     </div>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h2>Round 2 Question Pool (1 per player)</h2>
+        <div id="poolCountLabel" class="detail">0 questions</div>
+      </div>
+      <form id="questionPoolForm" autocomplete="off" class="row">
+        <input id="poolQuestionInput" type="text" maxlength="220" placeholder="Submit your 1 question for Round 2 (replaces your previous one)..." style="flex:1;min-width:220px;" required />
+        <button type="submit" id="submitQuestionBtn">Save My Question</button>
+      </form>
+      <div id="poolList" class="pool-list">
+        <div class="detail">No player questions submitted yet.</div>
+      </div>
+    </section>
 
     <section class="card">
       <div class="row" style="justify-content:space-between;">
@@ -221,10 +242,10 @@
       <h2>Leaderboard</h2>
       <table>
         <thead>
-          <tr><th>Player</th><th>R1</th><th>R2</th><th>R3</th><th>Peer</th><th>Total</th></tr>
+          <tr><th>Player</th><th>R1</th><th>R3</th><th>Peer</th><th>Total</th></tr>
         </thead>
         <tbody id="leaderboardBody">
-          <tr><td colspan="6">No scores yet.</td></tr>
+          <tr><td colspan="5">No scores yet.</td></tr>
         </tbody>
       </table>
     </section>
@@ -249,6 +270,11 @@
         lockHostBtn: document.getElementById("lockHostBtn"),
         hostForm: document.getElementById("hostForm"),
         entryForm: document.getElementById("entryForm"),
+        questionPoolForm: document.getElementById("questionPoolForm"),
+        poolQuestionInput: document.getElementById("poolQuestionInput"),
+        submitQuestionBtn: document.getElementById("submitQuestionBtn"),
+        poolCountLabel: document.getElementById("poolCountLabel"),
+        poolList: document.getElementById("poolList"),
         workerUrl: document.getElementById("workerUrl"),
         roomCode: document.getElementById("roomCode"),
         hostName: document.getElementById("hostName"),
@@ -270,6 +296,7 @@
       };
 
       let currentEntries = [];
+      let currentQuestions = [];
       let isBusy = false;
 
       function cleanUrl(raw) {
@@ -288,12 +315,50 @@
           .replace(/"/g, "&quot;");
       }
 
+      function populateQuestionSelect() {
+        if (!el.questionId || !el.entryAction) return;
+        const prev = el.questionId.value;
+        const mode = el.entryAction.value;
+
+        if (mode === "judge_round2") {
+          if (!currentQuestions.length) {
+            el.questionId.innerHTML = '<option value="">No Round 2 questions in pool yet</option>';
+            return;
+          }
+          el.questionId.innerHTML = currentQuestions.map((q) =>
+            `<option value="${escapeHtml(q.id)}">${escapeHtml(q.author)} — ${escapeHtml(q.text)}</option>`
+          ).join("");
+        } else {
+          el.questionId.innerHTML = Object.entries(TRIVIA_QUESTIONS).map(([id, text]) =>
+            `<option value="${escapeHtml(id)}">${escapeHtml(id)} — ${escapeHtml(text)}</option>`
+          ).join("");
+        }
+
+        if (prev && Array.from(el.questionId.options).some((o) => o.value === prev)) {
+          el.questionId.value = prev;
+        }
+      }
+
+      function renderQuestionPool(questions) {
+        if (!el.poolList || !el.poolCountLabel) return;
+        const list = Array.isArray(questions) ? questions : [];
+        el.poolCountLabel.textContent = `${list.length} ${list.length === 1 ? "question" : "questions"}`;
+        if (!list.length) {
+          el.poolList.innerHTML = '<div class="detail">No player questions submitted yet.</div>';
+          return;
+        }
+        el.poolList.innerHTML = list.map((q) =>
+          `<div class="pool-item"><span>${escapeHtml(q.text)}</span><span class="detail">by <strong>${escapeHtml(q.author)}</strong></span></div>`
+        ).join("");
+      }
+
       function resolveQuestionText(entry) {
         if (entry?.action === "judge_new_year_photo") return "";
         const direct = String(entry?.questionText || "").trim();
         if (direct) return direct;
         const qid = String(entry?.questionId || "").trim();
-        return TRIVIA_QUESTIONS[qid] || "";
+        const fromPool = currentQuestions.find((q) => q.id === qid)?.text;
+        return fromPool || TRIVIA_QUESTIONS[qid] || "";
       }
 
       function setHostVisible(visible, persist = true) {
@@ -366,25 +431,27 @@
 
       function applyRoomState(data, fallbackRoom) {
         currentEntries = Array.isArray(data.entries) ? data.entries : [];
+        currentQuestions = Array.isArray(data.questions) ? data.questions : [];
         const count = Number(data.photoCount ?? (Array.isArray(data.photos) ? data.photos.length : 0));
+        renderQuestionPool(currentQuestions);
+        populateQuestionSelect();
         renderPeerQueue(currentEntries);
         renderLeaderboard(data.players || []);
-        setStatus(`Live: ${count} photos`, `Room ${data.room || fallbackRoom} · Round ${data.round || 1}`, "ok");
+        setStatus(`Live: ${count} photos`, `Room ${data.room || fallbackRoom} · Pool: ${currentQuestions.length}Q`, "ok");
       }
 
       function renderLeaderboard(players) {
         if (!el.leaderboardBody) return;
         if (!Array.isArray(players) || players.length === 0) {
-          el.leaderboardBody.innerHTML = '<tr><td colspan="6">No scores yet.</td></tr>';
+          el.leaderboardBody.innerHTML = '<tr><td colspan="5">No scores yet.</td></tr>';
           return;
         }
         el.leaderboardBody.innerHTML = players.map((p) => {
           const r1 = Number(p.r1 || 0);
-          const r2 = Number(p.r2 || 0);
           const r3 = Number(p.r3 || 0);
           const peer = Number(p.peer || 0);
-          const total = Number(p.total ?? (r1 + r2 + r3 + peer));
-          return `<tr><td>${escapeHtml(p.name)}</td><td>${r1}</td><td>${r2}</td><td>${r3}</td><td>${peer}</td><td><strong>${total}</strong></td></tr>`;
+          const total = Number(p.total ?? (r1 + r3 + peer));
+          return `<tr><td>${escapeHtml(p.name)}</td><td>${r1}</td><td>${r3}</td><td>${peer}</td><td><strong>${total}</strong></td></tr>`;
         }).join("");
       }
 
@@ -403,10 +470,15 @@
           const questionHtml = questionText
             ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>`
             : "";
+          const badge = entry.action === "judge_new_year_photo"
+            ? "Photo Caption"
+            : entry.action === "judge_round2"
+              ? "Round 2 Pool"
+              : entry.questionId || "Trivia";
           return `
             <div class="entry" data-entry-id="${escapeHtml(entry.id)}">
               <div class="entry-top">
-                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(entry.action === "judge_new_year_photo" ? "Photo Caption" : entry.questionId || "Trivia")}</span>
+                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(badge)}</span>
                 <span>Peer avg: ${avg} (${votes.length} votes)</span>
               </div>
               ${questionHtml}
@@ -474,7 +546,47 @@
 
       function toggleQuestionSelect() {
         if (!el.questionWrap || !el.entryAction) return;
-        el.questionWrap.style.display = el.entryAction.value === "judge_trivia" ? "grid" : "none";
+        const mode = el.entryAction.value;
+        el.questionWrap.style.display = mode === "judge_new_year_photo" ? "none" : "grid";
+        populateQuestionSelect();
+      }
+
+      async function submitPoolQuestion(event) {
+        event.preventDefault();
+        saveConfig();
+        const author = String(el.playerName?.value || "").trim();
+        const text = String(el.poolQuestionInput?.value || "").trim();
+        if (!author) {
+          if (el.activityLog) el.activityLog.textContent = "Enter your Player Name first before saving a question.";
+          el.playerName?.focus();
+          return;
+        }
+        if (!text) return;
+
+        const base = cleanUrl(el.workerUrl?.value);
+        const room = cleanRoom(el.roomCode?.value);
+
+        isBusy = true;
+        if (el.submitQuestionBtn) el.submitQuestionBtn.disabled = true;
+        if (el.activityLog) el.activityLog.textContent = "Saving your Round 2 question...";
+
+        try {
+          const res = await fetch(`${base}/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "submit_question", room, author, text })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+          if (el.poolQuestionInput) el.poolQuestionInput.value = "";
+          applyRoomState(data, room);
+          if (el.activityLog) el.activityLog.textContent = `Saved ${author}'s Round 2 question to the pool.`;
+        } catch (err) {
+          if (el.activityLog) el.activityLog.textContent = `Question error: ${err.message || "Request failed"}`;
+        } finally {
+          isBusy = false;
+          if (el.submitQuestionBtn) el.submitQuestionBtn.disabled = false;
+        }
       }
 
       async function submitEntry(event) {
@@ -486,9 +598,17 @@
         const player = String(el.playerName?.value || "").trim();
         const answer = String(el.answerText?.value || "").trim();
         const questionId = el.questionId?.value || "q1";
-        const questionText = TRIVIA_QUESTIONS[questionId] || TRIVIA_QUESTIONS.q1;
 
         if (!player || !answer) return;
+        if (entryAction === "judge_round2" && !questionId) {
+          if (el.activityLog) el.activityLog.textContent = "Add at least 1 question to the Round 2 pool first.";
+          return;
+        }
+
+        const poolItem = currentQuestions.find((q) => q.id === questionId);
+        const questionText = entryAction === "judge_round2"
+          ? (poolItem?.text || "")
+          : (TRIVIA_QUESTIONS[questionId] || TRIVIA_QUESTIONS.q1);
 
         isBusy = true;
         if (el.submitBtn) el.submitBtn.disabled = true;
@@ -580,6 +700,7 @@
       });
       el.resetRoomBtn?.addEventListener("click", resetRoom);
       el.entryAction?.addEventListener("change", toggleQuestionSelect);
+      el.questionPoolForm?.addEventListener("submit", submitPoolQuestion);
       el.entryForm?.addEventListener("submit", submitEntry);
       el.peerQueue?.addEventListener("click", handlePeerVoteClick);
 
