@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e2a4a'/><text x='32' y='43' font-size='32' text-anchor='middle' fill='%23fbbf24'>R</text></svg>" />
   <title>Ricardishof · Café De Blauwe Tak</title>
   <style>
     :root {
@@ -703,6 +704,35 @@
         return normName(el.playerName?.value);
       }
 
+      function collectKnownPlayers() {
+        const localNames = [];
+        try {
+          for (let i = 0; i < localStorage.length; i += 1) {
+            const k = localStorage.key(i) || "";
+            if (k.startsWith("ricardis_player_name_")) {
+              const v = String(localStorage.getItem(k) || "").trim();
+              if (v) localNames.push(v);
+            }
+          }
+        } catch {}
+
+        return Array.from(
+          new Set(
+            [
+              String(el.hostName?.value || "").trim(),
+              ...currentConnectedPlayers,
+              ...currentPlayers.map((p) => p?.name),
+              ...currentEntries.map((e) => e?.player),
+              ...currentPhotos.map((p) => p?.uploader),
+              ...currentQuestions.map((q) => q?.author),
+              ...localNames
+            ]
+              .map((n) => String(n || "").trim())
+              .filter(Boolean)
+          )
+        );
+      }
+
       function syncPlayerLockUI() {
         const name = String(el.playerName?.value || "").trim();
         const locked = Boolean(playerLocked && name);
@@ -779,15 +809,9 @@
             ? "Submissions Locked (Judging)"
             : (hasAnsweredCurrentQuestion() ? "Already Answered" : "Post Entry");
         }
-        if (el.answerText) {
-          el.answerText.disabled = lockedForQuestion;
-        }
-        if (el.submitQuestionBtn) {
-          el.submitQuestionBtn.disabled = isBusy || judgingLocked;
-        }
-        if (el.poolQuestionInput) {
-          el.poolQuestionInput.disabled = judgingLocked;
-        }
+        if (el.answerText) el.answerText.disabled = lockedForQuestion;
+        if (el.submitQuestionBtn) el.submitQuestionBtn.disabled = isBusy || judgingLocked;
+        if (el.poolQuestionInput) el.poolQuestionInput.disabled = judgingLocked;
       }
 
       function updateQuestionPreview() {
@@ -834,16 +858,15 @@
 
       function populateSpotlightSelect() {
         if (!el.spotlightPlayerSelect) return;
-        const names = Array.from(new Set([
-          ...currentConnectedPlayers,
-          ...currentPlayers.map((p) => p.name)
-        ])).filter(Boolean);
+        const names = collectKnownPlayers();
+        const prev = el.spotlightPlayerSelect.value;
         const options = ['<option value="">None (off)</option>'].concat(
           names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
         );
         el.spotlightPlayerSelect.innerHTML = options.join("");
-        if (currentSpotlightPlayer) {
-          const match = names.find((n) => normName(n) === normName(currentSpotlightPlayer));
+        const target = currentSpotlightPlayer || prev;
+        if (target) {
+          const match = names.find((n) => normName(n) === normName(target));
           if (match) el.spotlightPlayerSelect.value = match;
         }
       }
@@ -945,10 +968,7 @@
 
       function populateBakTargetSelects() {
         const me = normalizedPlayerName();
-        const names = Array.from(new Set([
-          ...currentConnectedPlayers,
-          ...currentPlayers.map((p) => p.name)
-        ])).filter(Boolean);
+        const names = collectKnownPlayers();
         const options = names.filter((n) => normName(n) !== me);
         const list = options.length ? options : names;
 
@@ -1086,18 +1106,14 @@
         if (el.startJudgingBtn) {
           el.startJudgingBtn.disabled = isBusy || isEnded || isJudging || isBakRound;
         }
-        if (el.hostJudgingRow) {
-          el.hostJudgingRow.hidden = !isJudging;
-        }
+        if (el.hostJudgingRow) el.hostJudgingRow.hidden = !isJudging;
         if (el.nextQuestionBtn) {
           const allVoted = Boolean(currentJudging?.allVoted);
           const isLast = (currentJudging?.index ?? 0) + 1 >= (currentJudging?.total ?? 1);
           el.nextQuestionBtn.textContent = isLast ? "Finish Judging → Open Bak" : "Next Question";
           el.nextQuestionBtn.disabled = isBusy || !isJudging || !allVoted;
         }
-        if (el.forceNextQuestionBtn) {
-          el.forceNextQuestionBtn.disabled = isBusy || !isJudging;
-        }
+        if (el.forceNextQuestionBtn) el.forceNextQuestionBtn.disabled = isBusy || !isJudging;
         if (el.endSessionBtn) el.endSessionBtn.disabled = isBusy || isEnded;
 
         if (el.submitCard) el.submitCard.hidden = isEnded || isBakRound;
@@ -1903,6 +1919,7 @@
         el.entryAction.value = "judge_trivia";
       }
       populateQuestionSelect();
+      populateSpotlightSelect();
       syncRoundAndFinaleUI();
 
       el.questionId?.addEventListener("change", () => {
