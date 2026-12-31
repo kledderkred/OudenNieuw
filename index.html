@@ -361,7 +361,6 @@
               <div class="detail">Locked player</div>
               <strong id="lockedPlayerLabel">—</strong>
             </div>
-            <button type="button" id="changeNameBtn" class="ghost">Change</button>
           </div>
           <label for="entryAction">
             Challenge Type (locked to active round)
@@ -423,11 +422,11 @@
       <form id="bakPerfForm" class="row">
         <select id="bakPerfTarget" style="min-width:170px;" required></select>
         <select id="bakPerfScore" style="width:auto;min-width:150px;">
-          <option value="5">5 — Legendarisch (+5)</option>
-          <option value="4">4 — Strak (+4)</option>
-          <option value="3" selected>3 — Prima (+3)</option>
-          <option value="2">2 — Matig (+2)</option>
-          <option value="1">1 — Gemorst (+1)</option>
+          <option value="5">5 — De HO zou trots en jaloers zijn (+5)</option>
+          <option value="4">4 — Indrukwekkend (+4)</option>
+          <option value="3" selected>3 — Best oke voor een HJ (+3)</option>
+          <option value="2">2 — Ga IO volgen dan leer je vouwen (+2)</option>
+          <option value="1">1 — Kan je dit een bak noemen (+1)</option>
         </select>
         <input id="bakPerfNote" type="text" maxlength="140" placeholder="Performance note (optional)..." style="flex:1;min-width:180px;" />
         <button type="submit" id="bakPerfBtn" class="gold-btn">Beoordeel Bak</button>
@@ -450,7 +449,7 @@
         <div id="spotlightSpeechDisplay" class="entry-answer" hidden></div>
         <form id="spotlightForm" style="display:grid;gap:8px;" hidden>
           <label for="spotlightText">
-            Share your favorite annecdote! (This can be unrelated to the photo uploaded)
+            Tell us something you want to tell
             <textarea id="spotlightText" rows="3" maxlength="800" required placeholder="Share your story..."></textarea>
           </label>
           <button type="submit" id="spotlightSubmitBtn" class="primary">Share With Everyone</button>
@@ -601,7 +600,6 @@
         playerSetupWrap: document.getElementById("playerSetupWrap"),
         playerLockedWrap: document.getElementById("playerLockedWrap"),
         lockedPlayerLabel: document.getElementById("lockedPlayerLabel"),
-        changeNameBtn: document.getElementById("changeNameBtn"),
         playerName: document.getElementById("playerName"),
         votingAsLabel: document.getElementById("votingAsLabel"),
         ownEntriesHiddenNote: document.getElementById("ownEntriesHiddenNote"),
@@ -682,13 +680,6 @@
         if (el.votingAsLabel) el.votingAsLabel.textContent = name || "—";
       }
 
-      function unlockPlayerName() {
-        playerLocked = false;
-        try { localStorage.removeItem(playerStorageKey()); } catch {}
-        syncPlayerLockUI();
-        el.playerName?.focus();
-      }
-
       async function registerPlayerName(name) {
         const clean = String(name || "").trim();
         if (!clean) return;
@@ -722,7 +713,10 @@
             if (res.ok && data.ok !== false) {
               applyRoomState(data, room);
               if (currentSessionId && sessionAtStart && currentSessionId !== sessionAtStart) {
-                unlockPlayerName();
+                playerLocked = false;
+                if (el.playerName) el.playerName.value = "";
+                try { localStorage.removeItem(playerStorageKey(room)); } catch {}
+                syncPlayerLockUI();
               }
             }
           } catch {}
@@ -790,10 +784,14 @@
         const selected = String(currentSpotlightPlayer || "").trim();
         const me = normalizedPlayerName();
         const isSelectedPlayer = Boolean(selected && me && normName(selected) === me);
-        const hasShared = Boolean(String(currentSpotlightSpeech?.text || "").trim());
+        const speechAuthor = String(currentSpotlightSpeech?.author || "").trim();
+        const speechText = String(currentSpotlightSpeech?.text || "").trim();
+        const hasShared = Boolean(speechText && (!speechAuthor || normName(speechAuthor) === normName(selected)));
+        const showBox = Boolean(isPhotoRound && selected && (hasShared || isSelectedPlayer));
 
         if (el.spotlightBox) {
-          el.spotlightBox.hidden = !(isPhotoRound && selected && (hasShared || isSelectedPlayer));
+          el.spotlightBox.hidden = !showBox;
+          el.spotlightBox.style.display = showBox ? "grid" : "none";
         }
         if (!isPhotoRound || !selected) return;
 
@@ -1376,8 +1374,8 @@
               <div class="entry-answer">${escapeHtml(entry.answer)}</div>
               <div class="vote-controls">
                 <select class="vote-points" aria-label="Score">
-                  <option value="5"${selectedPoints === 5 ? " selected" : ""}>5 — Terechte bak (+5)</option>
-                  <option value="4"${selectedPoints === 4 ? " selected" : ""}>4 — Scherp (+4)</option>
+                  <option value="5"${selectedPoints === 5 ? " selected" : ""}>5 — Super 'Vo (+5)</option>
+                  <option value="4"${selectedPoints === 4 ? " selected" : ""}>4 — Sterk (+4)</option>
                   <option value="3"${selectedPoints === 3 ? " selected" : ""}>3 — Prima (+3)</option>
                   <option value="2"${selectedPoints === 2 ? " selected" : ""}>2 — Matig (+2)</option>
                   <option value="1"${selectedPoints === 1 ? " selected" : ""}>1 — Zwak (+1)</option>
@@ -1819,7 +1817,6 @@
       applyUrlParams();
       syncRoundAndFinaleUI();
 
-      el.changeNameBtn?.addEventListener("click", unlockPlayerName);
       el.questionId?.addEventListener("change", () => {
         updateQuestionPreview();
         syncAlreadyAnsweredUI();
