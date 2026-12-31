@@ -58,7 +58,6 @@
     }
     .pill.ok { border-color: rgba(52, 211, 153, 0.6); color: var(--ok); }
     .pill.err { border-color: rgba(251, 113, 133, 0.6); color: var(--err); }
-    .pill.gold { border-color: rgba(251, 191, 36, 0.7); color: var(--gold); }
     .detail { color: var(--muted); font-size: 0.82rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .grid.single-col { grid-template-columns: 1fr; }
@@ -81,7 +80,6 @@
       color: var(--text);
       font: inherit;
     }
-    input:disabled, select:disabled, textarea:disabled { opacity: 0.72; }
     .question-preview {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -90,8 +88,6 @@
       font-size: 0.9rem;
       line-height: 1.4;
       color: var(--accent-2);
-      white-space: normal;
-      overflow-wrap: anywhere;
     }
     .player-locked-box {
       display: flex;
@@ -132,13 +128,8 @@
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    tr.winner-row {
-      background: rgba(251, 191, 36, 0.14);
-      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45);
-    }
+    tr.winner-row { background: rgba(251, 191, 36, 0.14); }
     .winner-banner {
-      position: relative;
-      overflow: hidden;
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(56, 189, 248, 0.14));
       border: 1px solid rgba(251, 191, 36, 0.65);
       border-radius: 16px;
@@ -148,26 +139,6 @@
       gap: 6px;
     }
     .winner-title { font-size: 1.5rem; font-weight: 800; color: #fde68a; }
-    .spark {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--gold);
-      box-shadow: 0 0 12px var(--gold), 0 0 24px var(--accent-2);
-      animation: sparkPop 1.8s ease-in-out infinite;
-      pointer-events: none;
-    }
-    .spark.s1 { top: 18%; left: 12%; animation-delay: 0s; }
-    .spark.s2 { top: 24%; right: 14%; background: var(--accent-2); animation-delay: 0.35s; }
-    .spark.s3 { bottom: 20%; left: 22%; background: #fff7ed; animation-delay: 0.7s; }
-    .spark.s4 { bottom: 18%; right: 24%; animation-delay: 1.05s; }
-    .spark.s5 { top: 52%; left: 7%; background: #34d399; animation-delay: 1.35s; }
-    .spark.s6 { top: 48%; right: 8%; background: #fde68a; animation-delay: 0.55s; }
-    @keyframes sparkPop {
-      0%, 100% { transform: scale(0.5); opacity: 0.25; }
-      50% { transform: scale(1.65); opacity: 1; }
-    }
     .log {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -178,55 +149,17 @@
       min-height: 52px;
       color: var(--muted);
     }
-    .pool-list { display: grid; gap: 8px; }
-    .pool-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .photo-card {
+    .pool-list, .queue, .caption-list { display: grid; gap: 8px; }
+    .pool-item, .caption-item, .entry {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      display: grid;
-      gap: 10px;
-    }
-    .photo-card img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      border-radius: 10px;
-      background: #04101d;
-    }
-    .caption-list { display: grid; gap: 8px; }
-    .caption-item {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      display: grid;
-      gap: 6px;
-    }
-    .queue { display: grid; gap: 10px; }
-    .entry {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      padding: 10px 12px;
       display: grid;
       gap: 8px;
     }
     .entry.voted { border-color: rgba(52, 211, 153, 0.45); }
     .entry-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
-    .entry-meta-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .voted-badge {
       background: rgba(52, 211, 153, 0.16);
       border: 1px solid rgba(52, 211, 153, 0.55);
@@ -236,7 +169,7 @@
       font-size: 0.76rem;
       font-weight: 600;
     }
-    .entry-question { font-size: 0.85rem; color: var(--accent-2); font-style: italic; line-height: 1.35; }
+    .entry-question { font-size: 0.85rem; color: var(--accent-2); font-style: italic; }
     .entry-answer { font-size: 0.95rem; line-height: 1.4; }
     .reactions { display: flex; flex-wrap: wrap; gap: 6px; }
     .reaction-chip {
@@ -245,10 +178,19 @@
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 0.8rem;
-      color: var(--text);
     }
     .vote-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .vote-controls select, .vote-controls input { width: auto; min-width: 110px; padding: 7px 10px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .photo-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .photo-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
     .bak-leader-box {
       background: rgba(251, 191, 36, 0.12);
       border: 1px solid rgba(251, 191, 36, 0.55);
@@ -260,21 +202,13 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .spotlight-box {
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 12px;
-      padding: 14px;
-      display: grid;
-      gap: 10px;
-    }
-    .judging-banner {
+    .spotlight-box, .judging-banner {
       background: rgba(34, 211, 238, 0.1);
       border: 1px solid rgba(34, 211, 238, 0.45);
       border-radius: 12px;
       padding: 12px 14px;
       display: grid;
-      gap: 4px;
+      gap: 6px;
     }
   </style>
 </head>
@@ -295,13 +229,7 @@
     </header>
 
     <section id="winnerBanner" class="winner-banner" hidden>
-      <span class="spark s1"></span>
-      <span class="spark s2"></span>
-      <span class="spark s3"></span>
-      <span class="spark s4"></span>
-      <span class="spark s5"></span>
-      <span class="spark s6"></span>
-      <div class="detail" style="color:#fde68a;font-weight:700;letter-spacing:0.06em;">SESSION ENDED · CHAMPION</div>
+      <div class="detail" style="color:#fde68a;font-weight:700;">SESSION ENDED · CHAMPION</div>
       <div id="winnerName" class="winner-title">—</div>
       <div id="winnerScore" class="detail">Final leaderboard below</div>
     </section>
@@ -316,9 +244,9 @@
           </div>
         </div>
         <div class="row">
-          <button type="button" id="openNextRoundBtn" class="primary">Open Round 2</button>
-          <button type="button" id="startJudgingBtn" class="primary">Start Judging (Before Bak)</button>
-          <button type="button" id="endSessionBtn" class="gold-btn">End Session &amp; Show Winner</button>
+          <button type="button" id="openNextRoundBtn" class="primary">Advance Round</button>
+          <button type="button" id="startJudgingBtn" class="primary">Start Judging</button>
+          <button type="button" id="endSessionBtn" class="gold-btn">End Session</button>
         </div>
         <div id="hostJudgingRow" class="row" hidden>
           <button type="button" id="nextQuestionBtn" class="gold-btn" disabled>Next Question</button>
@@ -327,33 +255,16 @@
         <div class="row" style="align-items:flex-end;">
           <label for="spotlightPlayerSelect" style="flex:1;min-width:190px;">
             Round 3 Spotlight Player
-            <select id="spotlightPlayerSelect">
-              <option value="">None (off)</option>
-            </select>
+            <select id="spotlightPlayerSelect"><option value="">None (off)</option></select>
           </label>
           <button type="button" id="setSpotlightBtn">Set Spotlight</button>
         </div>
-        <form id="hostForm" autocomplete="on" style="display:grid;gap:10px;">
-          <label for="workerUrl">
-            Worker URL
-            <input id="workerUrl" name="workerUrl" type="url" autocomplete="url" value="https://ricardis-party-judge.derksjoerdsma.workers.dev" required />
-          </label>
-          <label for="roomCode">
-            Room Code
-            <input id="roomCode" name="roomCode" type="text" autocomplete="off" value="NY2027" maxlength="24" required />
-          </label>
-          <label for="hostName">
-            Host Name
-            <input id="hostName" name="hostName" type="text" autocomplete="nickname" value="Derk" maxlength="40" />
-          </label>
-          <label for="playerCount">
-            Players (5–20)
-            <input id="playerCount" name="playerCount" type="number" autocomplete="off" min="5" max="20" value="10" />
-          </label>
-          <label for="gamePass">
-            Room Pass (GAME_PASS)
-            <input id="gamePass" name="gamePass" type="password" autocomplete="current-password" placeholder="Enter host pass" />
-          </label>
+        <form id="hostForm" style="display:grid;gap:10px;">
+          <label for="workerUrl">Worker URL <input id="workerUrl" type="url" value="https://ricardis-party-judge.derksjoerdsma.workers.dev" required /></label>
+          <label for="roomCode">Room Code <input id="roomCode" type="text" value="NY2027" maxlength="24" required /></label>
+          <label for="hostName">Host Name <input id="hostName" type="text" value="Derk" maxlength="40" /></label>
+          <label for="playerCount">Players (5–20) <input id="playerCount" type="number" min="5" max="20" value="10" /></label>
+          <label for="gamePass">Room Pass (GAME_PASS) <input id="gamePass" type="password" placeholder="Enter host pass" /></label>
           <div class="row">
             <button type="submit" class="primary">Save &amp; Sync</button>
             <button type="button" id="resetRoomBtn" class="danger">Reset Room</button>
@@ -363,39 +274,30 @@
 
       <section id="submitCard" class="card">
         <h2>Submit Entry</h2>
-        <form id="entryForm" autocomplete="off" style="display:grid;gap:10px;">
+        <form id="entryForm" style="display:grid;gap:10px;">
           <div id="playerSetupWrap">
-            <label for="playerName">
-              Player Name (locked once set)
-              <input id="playerName" name="playerName" type="text" autocomplete="off" placeholder="e.g. Joost" required />
-            </label>
+            <label for="playerName">Player Name (locked once set) <input id="playerName" type="text" placeholder="e.g. Joost" required /></label>
           </div>
           <div id="playerLockedWrap" class="player-locked-box" hidden>
-            <div>
-              <div class="detail">Locked player</div>
-              <strong id="lockedPlayerLabel">—</strong>
-            </div>
+            <div><div class="detail">Locked player</div><strong id="lockedPlayerLabel">—</strong></div>
           </div>
           <label for="entryAction">
-            Challenge Type (locked to active round)
-            <select id="entryAction" name="entryAction" disabled>
+            Challenge Type
+            <select id="entryAction" disabled>
               <option value="judge_trivia">Round 1: Ricardis Trivia</option>
               <option value="judge_round2">Round 2: Player Question Pool</option>
               <option value="judge_new_year_photo">Round 3: Photo Captions</option>
-              <option value="judge_bak">Round 4: Wie moet er een bak trekken?</option>
+              <option value="judge_bak">Round 4: Bak</option>
             </select>
           </label>
           <div id="textEntryFields" style="display:grid;gap:10px;">
             <label id="questionWrap" for="questionId">
               Question
-              <select id="questionId" name="questionId"></select>
+              <select id="questionId"></select>
               <div id="questionPreview" class="question-preview"></div>
             </label>
             <div id="bakQuestionBanner" class="detail" hidden>Vraag: Wie moet er een bak trekken?</div>
-            <label for="answerText">
-              Answer
-              <textarea id="answerText" name="answerText" rows="3" required placeholder="Type your answer..."></textarea>
-            </label>
+            <label for="answerText">Answer <textarea id="answerText" rows="3" required placeholder="Type your answer..."></textarea></label>
             <button type="submit" id="submitBtn" class="primary">Post Entry</button>
           </div>
         </form>
@@ -405,113 +307,86 @@
 
     <section id="bakRoundCard" class="card" hidden>
       <div class="row" style="justify-content:space-between;">
-        <div>
-          <h2>Round 4 · Bak Vote &amp; Performance Judging</h2>
-          <div class="detail">Vote who pulls the bak (no entry voting). Ties are resolved randomly.</div>
-        </div>
+        <h2>Round 4 · Bak Vote &amp; Performance Judging</h2>
         <div id="bakVoteCountLabel" class="detail">0 votes</div>
       </div>
-
       <div class="bak-leader-box">
         <div>
           <div class="detail" style="color:#fde68a;font-weight:700;">MOST VOTED TO BAK TREKKEN</div>
-          <strong id="bakLeaderLabel" style="font-size:1.15rem;">Nog geen stemmen</strong>
+          <strong id="bakLeaderLabel">Nog geen stemmen</strong>
           <div id="bakTieNote" class="detail" hidden></div>
         </div>
-        <div class="row" style="gap:8px;">
+        <div class="row">
           <button type="button" id="rerollBakTieBtn" class="ghost" hidden>Re-roll Tie</button>
           <div id="bakLeaderVotes" class="detail">0 votes</div>
         </div>
       </div>
-
       <div id="bakTallyList" class="pool-list"></div>
-
       <form id="bakVoteForm" class="row">
         <select id="bakVoteTarget" style="flex:1;min-width:200px;" required></select>
         <button type="submit" id="bakVoteBtn" class="primary">Stem op Bak-kandidaat</button>
       </form>
-
-      <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:4px 0;" />
-
       <form id="bakPerfForm" class="row">
         <select id="bakPerfTarget" style="min-width:170px;" required></select>
-        <select id="bakPerfScore" style="width:auto;min-width:150px;">
-          <option value="5">5 — De HO zou trots en jaloers zijn (+5)</option>
-          <option value="4">4 — Indrukwekkend (+4)</option>
-          <option value="3" selected>3 — Best oke voor een HJ (+3)</option>
-          <option value="2">2 — Ga IO volgen dan leer je vouwen (+2)</option>
-          <option value="1">1 — Kan je dit een bak noemen (+1)</option>
+        <select id="bakPerfScore" style="width:auto;">
+          <option value="5">5 (+5)</option><option value="4">4 (+4)</option>
+          <option value="3" selected>3 (+3)</option><option value="2">2 (+2)</option><option value="1">1 (+1)</option>
         </select>
-        <input id="bakPerfNote" type="text" maxlength="140" placeholder="Performance note (optional)..." style="flex:1;min-width:180px;" />
+        <input id="bakPerfNote" type="text" maxlength="140" placeholder="Note (optional)" style="flex:1;min-width:180px;" />
         <button type="submit" id="bakPerfBtn" class="gold-btn">Beoordeel Bak</button>
       </form>
-
       <div id="bakPerfList" class="pool-list"></div>
     </section>
 
     <section id="photoRoundCard" class="card" hidden>
       <div class="row" style="justify-content:space-between;">
         <div>
-          <h2 id="photoRoundTitle">Photo Upload (Early Access)</h2>
-          <div id="photoRoundHint" class="detail">Upload your photo now; captions &amp; voting open in Round 3.</div>
+          <h2 id="photoRoundTitle">Photo Upload</h2>
+          <div id="photoRoundHint" class="detail">Upload photos and add captions in Round 3.</div>
         </div>
         <div id="photoCountLabel" class="detail">0 photos</div>
       </div>
-
       <div id="spotlightBox" class="spotlight-box" hidden>
-        <div id="spotlightIntro" class="detail" style="color:var(--accent-2);font-weight:600;" hidden></div>
+        <div id="spotlightIntro" class="detail" hidden></div>
         <div id="spotlightSpeechDisplay" class="entry-answer" hidden></div>
         <form id="spotlightForm" style="display:grid;gap:8px;" hidden>
-          <label for="spotlightText">
-            Tell us something you want to tell
-            <textarea id="spotlightText" rows="3" maxlength="800" required placeholder="Share your story..."></textarea>
-          </label>
-          <button type="submit" id="spotlightSubmitBtn" class="primary">Share With Everyone</button>
+          <textarea id="spotlightText" rows="3" maxlength="800" required placeholder="Share your story..."></textarea>
+          <button type="submit" class="primary">Share With Everyone</button>
         </form>
       </div>
-
       <form id="photoUploadForm" class="row">
-        <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" style="flex:1;min-width:220px;" required />
+        <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" style="flex:1;" required />
         <button type="submit" id="uploadPhotoBtn" class="primary">Upload Photo</button>
       </form>
-      <div id="photoGallery" class="photo-grid">
-        <div class="detail">No photos uploaded yet.</div>
-      </div>
+      <div id="photoGallery" class="photo-grid"></div>
     </section>
 
     <section id="poolCard" class="card">
       <div class="row" style="justify-content:space-between;">
-        <h2>Round 2 Question Pool (1 per player)</h2>
+        <h2>Round 2 Question Pool</h2>
         <div id="poolCountLabel" class="detail">0 questions</div>
       </div>
-      <form id="questionPoolForm" autocomplete="off" class="row">
-        <input id="poolQuestionInput" type="text" maxlength="220" placeholder="Submit your 1 question for Round 2 (replaces your previous one)..." style="flex:1;min-width:220px;" required />
+      <form id="questionPoolForm" class="row">
+        <input id="poolQuestionInput" type="text" maxlength="220" placeholder="Submit your question for Round 2..." style="flex:1;" required />
         <button type="submit" id="submitQuestionBtn">Save My Question</button>
       </form>
-      <div id="poolList" class="pool-list">
-        <div class="detail">No player questions submitted yet.</div>
-      </div>
+      <div id="poolList" class="pool-list"></div>
     </section>
 
     <section id="queueCard" class="card">
       <div class="row" style="justify-content:space-between;">
         <h2>Peer Judging Queue</h2>
-        <div class="detail">
-          Voting as: <strong id="votingAsLabel">—</strong>
-          <span id="ownEntriesHiddenNote"></span>
-        </div>
+        <div class="detail">Voting as: <strong id="votingAsLabel">—</strong></div>
       </div>
       <div id="judgingBanner" class="judging-banner" hidden>
         <div class="row" style="justify-content:space-between;">
           <strong id="judgingProgressLabel">Question 1 of 1</strong>
-          <span id="judgingVotesLabel" class="detail">0/0 votes complete</span>
+          <span id="judgingVotesLabel" class="detail">0/0 votes</span>
         </div>
         <div id="judgingQuestionText" class="entry-question"></div>
         <div id="judgingRemainingLabel" class="detail"></div>
       </div>
-      <div id="peerQueue" class="queue">
-        <div class="detail">Judging starts after the question rounds, before Round 4 Bak.</div>
-      </div>
+      <div id="peerQueue" class="queue"></div>
     </section>
 
     <section id="myAnswersCard" class="card">
@@ -519,20 +394,14 @@
         <h2>My Answers &amp; Reactions</h2>
         <div id="myAnswersCountLabel" class="detail">Read-only</div>
       </div>
-      <div id="myAnswersList" class="queue">
-        <div class="detail">Enter your Player Name to see your answers and reactions.</div>
-      </div>
+      <div id="myAnswersList" class="queue"></div>
     </section>
 
     <section id="leaderboardCard" class="card">
       <h2>Leaderboard</h2>
       <table>
-        <thead>
-          <tr><th>Player</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>Peer</th><th>Total</th></tr>
-        </thead>
-        <tbody id="leaderboardBody">
-          <tr><td colspan="7">No scores yet.</td></tr>
-        </tbody>
+        <thead><tr><th>Player</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>Peer</th><th>Total</th></tr></thead>
+        <tbody id="leaderboardBody"><tr><td colspan="7">No scores yet.</td></tr></tbody>
       </table>
     </section>
   </div>
@@ -542,13 +411,7 @@
       const STORAGE_KEY = "ricardis_party_config_v1";
       const HOST_UNLOCK_KEY = "ricardis_host_unlocked_v1";
       const DEFAULT_WORKER = "https://ricardis-party-judge.derksjoerdsma.workers.dev";
-      const ROUND_ACTIONS = {
-        1: "judge_trivia",
-        2: "judge_round2",
-        3: "judge_new_year_photo",
-        4: "judge_bak"
-      };
-      const ROUND4_QUESTION = "Wie moet er een bak trekken?";
+      const ROUND_ACTIONS = { 1: "judge_trivia", 2: "judge_round2", 3: "judge_new_year_photo", 4: "judge_bak" };
       const TRIVIA_QUESTIONS = {
         q1: "Wat zou de ongeschreven regel moeten zijn bij het trekken van een bak?",
         q2: "Wat is de beste manier om vanavond onvergetelijk te maken?",
@@ -557,1406 +420,399 @@
         q5: "Wat is de beste smoes om je bak boven de Tjalling standaard te eindigen?"
       };
 
-      const el = {
-        cardsGrid: document.getElementById("cardsGrid"),
-        hostCard: document.getElementById("hostCard"),
-        spotlightPlayerSelect: document.getElementById("spotlightPlayerSelect"),
-        setSpotlightBtn: document.getElementById("setSpotlightBtn"),
-        submitCard: document.getElementById("submitCard"),
-        textEntryFields: document.getElementById("textEntryFields"),
-        bakRoundCard: document.getElementById("bakRoundCard"),
-        bakVoteCountLabel: document.getElementById("bakVoteCountLabel"),
-        bakLeaderLabel: document.getElementById("bakLeaderLabel"),
-        bakTieNote: document.getElementById("bakTieNote"),
-        rerollBakTieBtn: document.getElementById("rerollBakTieBtn"),
-        bakLeaderVotes: document.getElementById("bakLeaderVotes"),
-        bakTallyList: document.getElementById("bakTallyList"),
-        bakVoteForm: document.getElementById("bakVoteForm"),
-        bakVoteTarget: document.getElementById("bakVoteTarget"),
-        bakVoteBtn: document.getElementById("bakVoteBtn"),
-        bakPerfForm: document.getElementById("bakPerfForm"),
-        bakPerfTarget: document.getElementById("bakPerfTarget"),
-        bakPerfScore: document.getElementById("bakPerfScore"),
-        bakPerfNote: document.getElementById("bakPerfNote"),
-        bakPerfBtn: document.getElementById("bakPerfBtn"),
-        bakPerfList: document.getElementById("bakPerfList"),
-        photoRoundCard: document.getElementById("photoRoundCard"),
-        photoRoundTitle: document.getElementById("photoRoundTitle"),
-        photoRoundHint: document.getElementById("photoRoundHint"),
-        spotlightBox: document.getElementById("spotlightBox"),
-        spotlightIntro: document.getElementById("spotlightIntro"),
-        spotlightSpeechDisplay: document.getElementById("spotlightSpeechDisplay"),
-        spotlightForm: document.getElementById("spotlightForm"),
-        spotlightText: document.getElementById("spotlightText"),
-        spotlightSubmitBtn: document.getElementById("spotlightSubmitBtn"),
-        photoUploadForm: document.getElementById("photoUploadForm"),
-        photoFileInput: document.getElementById("photoFileInput"),
-        uploadPhotoBtn: document.getElementById("uploadPhotoBtn"),
-        photoCountLabel: document.getElementById("photoCountLabel"),
-        photoGallery: document.getElementById("photoGallery"),
-        poolCard: document.getElementById("poolCard"),
-        queueCard: document.getElementById("queueCard"),
-        judgingBanner: document.getElementById("judgingBanner"),
-        judgingProgressLabel: document.getElementById("judgingProgressLabel"),
-        judgingVotesLabel: document.getElementById("judgingVotesLabel"),
-        judgingQuestionText: document.getElementById("judgingQuestionText"),
-        judgingRemainingLabel: document.getElementById("judgingRemainingLabel"),
-        hostJudgingRow: document.getElementById("hostJudgingRow"),
-        startJudgingBtn: document.getElementById("startJudgingBtn"),
-        nextQuestionBtn: document.getElementById("nextQuestionBtn"),
-        forceNextQuestionBtn: document.getElementById("forceNextQuestionBtn"),
-        myAnswersCard: document.getElementById("myAnswersCard"),
-        leaderboardCard: document.getElementById("leaderboardCard"),
-        winnerBanner: document.getElementById("winnerBanner"),
-        winnerName: document.getElementById("winnerName"),
-        winnerScore: document.getElementById("winnerScore"),
-        copyGuestLinkBtn: document.getElementById("copyGuestLinkBtn"),
-        lockHostBtn: document.getElementById("lockHostBtn"),
-        openNextRoundBtn: document.getElementById("openNextRoundBtn"),
-        endSessionBtn: document.getElementById("endSessionBtn"),
-        hostForm: document.getElementById("hostForm"),
-        entryForm: document.getElementById("entryForm"),
-        questionPoolForm: document.getElementById("questionPoolForm"),
-        poolQuestionInput: document.getElementById("poolQuestionInput"),
-        submitQuestionBtn: document.getElementById("submitQuestionBtn"),
-        poolCountLabel: document.getElementById("poolCountLabel"),
-        poolList: document.getElementById("poolList"),
-        workerUrl: document.getElementById("workerUrl"),
-        roomCode: document.getElementById("roomCode"),
-        hostName: document.getElementById("hostName"),
-        playerCount: document.getElementById("playerCount"),
-        gamePass: document.getElementById("gamePass"),
-        resetRoomBtn: document.getElementById("resetRoomBtn"),
-        submitBtn: document.getElementById("submitBtn"),
-        playerSetupWrap: document.getElementById("playerSetupWrap"),
-        playerLockedWrap: document.getElementById("playerLockedWrap"),
-        lockedPlayerLabel: document.getElementById("lockedPlayerLabel"),
-        playerName: document.getElementById("playerName"),
-        votingAsLabel: document.getElementById("votingAsLabel"),
-        ownEntriesHiddenNote: document.getElementById("ownEntriesHiddenNote"),
-        entryAction: document.getElementById("entryAction"),
-        questionWrap: document.getElementById("questionWrap"),
-        questionId: document.getElementById("questionId"),
-        questionPreview: document.getElementById("questionPreview"),
-        bakQuestionBanner: document.getElementById("bakQuestionBanner"),
-        answerText: document.getElementById("answerText"),
-        roundPill: document.getElementById("roundPill"),
-        statusPill: document.getElementById("statusPill"),
-        statusDetail: document.getElementById("statusDetail"),
-        activityLog: document.getElementById("activityLog"),
-        peerQueue: document.getElementById("peerQueue"),
-        myAnswersCountLabel: document.getElementById("myAnswersCountLabel"),
-        myAnswersList: document.getElementById("myAnswersList"),
-        leaderboardBody: document.getElementById("leaderboardBody")
+      const el = Object.fromEntries(Array.from(document.querySelectorAll("[id]")).map((n) => [n.id, n]));
+      let state = {
+        sessionId: "", round: 1, phase: "answering", ended: false, judging: null,
+        players: [], connectedPlayers: [], entries: [], questions: [], photos: [], captions: [],
+        bakVotes: [], bakTally: [], bakLeader: null, bakWasTie: false, bakPerformances: [],
+        spotlightPlayer: "", spotlightSpeech: null
       };
-
-      let currentSessionId = "";
-      let currentRound = 1;
-      let currentPhase = "answering";
-      let currentJudging = null;
-      let isEnded = false;
       let playerLocked = false;
-      let currentPlayers = [];
-      let currentConnectedPlayers = [];
-      let currentEntries = [];
-      let currentQuestions = [];
-      let currentPhotos = [];
-      let currentCaptions = [];
-      let currentBakVotes = [];
-      let currentBakTally = [];
-      let currentBakLeader = null;
-      let currentBakTiedPlayers = [];
-      let currentBakWasTie = false;
-      let currentBakPerformances = [];
-      let currentSpotlightPlayer = "";
-      let currentSpotlightSpeech = null;
       let isBusy = false;
 
-      function cleanUrl(raw) {
-        return String(raw || DEFAULT_WORKER).trim().replace(/\/+$/, "") || DEFAULT_WORKER;
-      }
+      const cleanUrl = (u) => String(u || DEFAULT_WORKER).trim().replace(/\/+$/, "") || DEFAULT_WORKER;
+      const cleanRoom = (r) => String(r || "NY2027").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "") || "NY2027";
+      const normName = (v) => String(v || "").trim().toLowerCase();
+      const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const log = (msg) => { el.activityLog.textContent = msg; };
 
-      function cleanRoom(raw) {
-        return String(raw || "NY2027").trim().toUpperCase() || "NY2027";
-      }
-
-      function playerStorageKey(room = cleanRoom(el.roomCode?.value)) {
-        return `ricardis_player_name_${room}`;
-      }
-
-      function sessionStorageKey(room = cleanRoom(el.roomCode?.value)) {
-        return `ricardis_session_id_${room}`;
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function normName(v) {
-        return String(v || "").trim().toLowerCase();
-      }
-
-      function normalizedPlayerName() {
-        return normName(el.playerName?.value);
-      }
-
-      function collectKnownPlayers() {
-        const localNames = [];
-        try {
-          for (let i = 0; i < localStorage.length; i += 1) {
-            const k = localStorage.key(i) || "";
-            if (k.startsWith("ricardis_player_name_")) {
-              const v = String(localStorage.getItem(k) || "").trim();
-              if (v) localNames.push(v);
-            }
-          }
-        } catch {}
-
-        return Array.from(
-          new Set(
-            [
-              String(el.hostName?.value || "").trim(),
-              ...currentConnectedPlayers,
-              ...currentPlayers.map((p) => p?.name),
-              ...currentEntries.map((e) => e?.player),
-              ...currentPhotos.map((p) => p?.uploader),
-              ...currentQuestions.map((q) => q?.author),
-              ...localNames
-            ]
-              .map((n) => String(n || "").trim())
-              .filter(Boolean)
-          )
-        );
-      }
-
-      function syncPlayerLockUI() {
-        const name = String(el.playerName?.value || "").trim();
-        const locked = Boolean(playerLocked && name);
-        if (el.playerSetupWrap) el.playerSetupWrap.hidden = locked;
-        if (el.playerLockedWrap) el.playerLockedWrap.hidden = !locked;
-        if (el.lockedPlayerLabel) el.lockedPlayerLabel.textContent = name || "—";
-        if (el.votingAsLabel) el.votingAsLabel.textContent = name || "—";
-      }
-
-      async function registerPlayerName(name) {
-        const clean = String(name || "").trim();
-        if (!clean) return;
-        const alreadyLocked = playerLocked && normName(el.playerName?.value) === normName(clean);
-        const sessionAtStart = currentSessionId;
-        if (el.playerName) el.playerName.value = clean;
-        playerLocked = true;
-        try {
-          localStorage.setItem(playerStorageKey(), clean);
-          if (currentSessionId) localStorage.setItem(sessionStorageKey(), currentSessionId);
-        } catch {}
-        syncPlayerLockUI();
-        syncAlreadyAnsweredUI();
-        populateBakTargetSelects();
-        populateSpotlightSelect();
-        renderSpotlightUI();
-        renderPeerQueue(currentEntries);
-        renderMyAnswers(currentEntries);
-        renderPhotoGallery();
-
-        if (!alreadyLocked && !isEnded) {
-          const base = cleanUrl(el.workerUrl?.value);
-          const room = cleanRoom(el.roomCode?.value);
-          try {
-            const res = await fetch(`${base}/`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "join_room", room, player: clean })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data.ok !== false) {
-              applyRoomState(data, room);
-              if (currentSessionId && sessionAtStart && currentSessionId !== sessionAtStart) {
-                playerLocked = false;
-                if (el.playerName) el.playerName.value = "";
-                try { localStorage.removeItem(playerStorageKey(room)); } catch {}
-                syncPlayerLockUI();
-              }
-            }
-          } catch {}
-        }
-      }
-
-      function hasAnsweredCurrentQuestion() {
-        const me = normalizedPlayerName();
-        if (!me) return false;
-        const expectedAction = ROUND_ACTIONS[currentRound] || "judge_trivia";
-        if (expectedAction !== "judge_trivia" && expectedAction !== "judge_round2") return false;
-        const qid = String(el.questionId?.value || "");
-        if (!qid) return false;
-        return currentEntries.some(
-          (e) =>
-            e.action === expectedAction &&
-            String(e.questionId || "") === qid &&
-            normName(e.player) === me
-        );
-      }
-
-      function syncAlreadyAnsweredUI() {
-        const judgingLocked = currentPhase === "judging";
-        const lockedForQuestion = judgingLocked || hasAnsweredCurrentQuestion();
-        if (el.submitBtn) {
-          el.submitBtn.disabled = isBusy || lockedForQuestion;
-          el.submitBtn.textContent = judgingLocked
-            ? "Submissions Locked (Judging)"
-            : (hasAnsweredCurrentQuestion() ? "Already Answered" : "Post Entry");
-        }
-        if (el.answerText) el.answerText.disabled = lockedForQuestion;
-        if (el.submitQuestionBtn) el.submitQuestionBtn.disabled = isBusy || judgingLocked;
-        if (el.poolQuestionInput) el.poolQuestionInput.disabled = judgingLocked;
-      }
-
-      function updateQuestionPreview() {
-        if (!el.questionPreview || !el.questionId) return;
-        const mode = el.entryAction?.value || "judge_trivia";
-        const qid = String(el.questionId.value || "");
-        if (mode === "judge_round2") {
-          const item = currentQuestions.find((q) => q.id === qid);
-          el.questionPreview.textContent = item
-            ? `${item.author}: ${item.text}`
-            : "No Round 2 questions in pool yet.";
-          return;
-        }
-        el.questionPreview.textContent = TRIVIA_QUESTIONS[qid] || TRIVIA_QUESTIONS.q1 || "";
-      }
-
-      function populateQuestionSelect() {
-        if (!el.questionId) return;
-        const prev = el.questionId.value;
-        const mode = el.entryAction?.value || "judge_trivia";
-
-        if (mode === "judge_round2") {
-          if (!currentQuestions.length) {
-            el.questionId.innerHTML = '<option value="">No Round 2 questions in pool yet</option>';
-            updateQuestionPreview();
-            return;
-          }
-          el.questionId.innerHTML = currentQuestions.map((q) =>
-            `<option value="${escapeHtml(q.id)}">${escapeHtml(q.author)} — ${escapeHtml(q.text)}</option>`
-          ).join("");
-        } else {
-          el.questionId.innerHTML = Object.entries(TRIVIA_QUESTIONS).map(([id, text]) =>
-            `<option value="${escapeHtml(id)}">${escapeHtml(id)} — ${escapeHtml(text)}</option>`
-          ).join("");
-        }
-
-        if (prev && Array.from(el.questionId.options).some((o) => o.value === prev)) {
-          el.questionId.value = prev;
-        } else if (el.questionId.options.length > 0) {
-          el.questionId.selectedIndex = 0;
-        }
-        updateQuestionPreview();
-      }
-
-      function populateSpotlightSelect() {
-        if (!el.spotlightPlayerSelect) return;
-        const names = collectKnownPlayers();
-        const prev = el.spotlightPlayerSelect.value;
-        const options = ['<option value="">None (off)</option>'].concat(
-          names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
-        );
-        el.spotlightPlayerSelect.innerHTML = options.join("");
-        const target = currentSpotlightPlayer || prev;
-        if (target) {
-          const match = names.find((n) => normName(n) === normName(target));
-          if (match) el.spotlightPlayerSelect.value = match;
-        }
-      }
-
-      function renderSpotlightUI() {
-        const isPhotoRound = !isEnded && currentRound === 3;
-        const selected = String(currentSpotlightPlayer || "").trim();
-        const me = normalizedPlayerName();
-        const isSelectedPlayer = Boolean(selected && me && normName(selected) === me);
-        const speechAuthor = String(currentSpotlightSpeech?.author || "").trim();
-        const speechText = String(currentSpotlightSpeech?.text || "").trim();
-        const hasShared = Boolean(speechText && (!speechAuthor || normName(speechAuthor) === normName(selected)));
-        const showBox = Boolean(isPhotoRound && selected && (hasShared || isSelectedPlayer));
-
-        if (el.spotlightBox) {
-          el.spotlightBox.hidden = !showBox;
-          el.spotlightBox.style.display = showBox ? "grid" : "none";
-        }
-        if (!isPhotoRound || !selected) return;
-
-        if (el.spotlightIntro) {
-          el.spotlightIntro.hidden = !hasShared;
-          el.spotlightIntro.textContent = hasShared
-            ? `${selected} was given the opportunity to talk about himself as we know he likes to do`
-            : "";
-        }
-        if (el.spotlightSpeechDisplay) {
-          el.spotlightSpeechDisplay.hidden = true;
-          el.spotlightSpeechDisplay.textContent = "";
-        }
-        if (el.spotlightForm) {
-          el.spotlightForm.hidden = !isSelectedPlayer || hasShared;
-        }
-      }
-
-      async function saveSpotlightPlayer() {
-        saveConfig();
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        const pass = String(el.gamePass?.value || "");
-        const spotlightPlayer = String(el.spotlightPlayerSelect?.value || "").trim();
-        isBusy = true;
-        if (el.setSpotlightBtn) el.setSpotlightBtn.disabled = true;
-        try {
-          const res = await fetch(`${base}/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Game-Pass": pass },
-            body: JSON.stringify({ action: "set_spotlight_player", room, pass, spotlightPlayer })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          applyRoomState(data, room);
-          if (el.activityLog) {
-            el.activityLog.textContent = spotlightPlayer
-              ? `Spotlight set to ${spotlightPlayer} for Round 3.`
-              : "Spotlight cleared.";
-          }
-        } catch (err) {
-          if (el.activityLog) el.activityLog.textContent = `Spotlight failed: ${err.message || "Request failed"}`;
-        } finally {
-          isBusy = false;
-          if (el.setSpotlightBtn) el.setSpotlightBtn.disabled = false;
-        }
-      }
-
-      async function submitSpotlightSpeech(event) {
-        event.preventDefault();
-        if (isEnded || currentRound !== 3) return;
-        const author = String(el.playerName?.value || "").trim();
-        const text = String(el.spotlightText?.value || "").trim();
-        if (!author || !text) return;
-        if (!currentSpotlightPlayer || normName(author) !== normName(currentSpotlightPlayer)) {
-          if (el.activityLog) el.activityLog.textContent = "Only the selected spotlight player can submit this.";
-          return;
-        }
-        await registerPlayerName(author);
-        saveConfig();
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        isBusy = true;
-        if (el.spotlightSubmitBtn) el.spotlightSubmitBtn.disabled = true;
-        try {
-          const res = await fetch(`${base}/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "submit_spotlight_speech", room, author, text })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          applyRoomState(data, room);
-          if (el.activityLog) el.activityLog.textContent = "Shared your spotlight story with the room.";
-        } catch (err) {
-          if (el.activityLog) el.activityLog.textContent = `Spotlight error: ${err.message || "Request failed"}`;
-        } finally {
-          isBusy = false;
-          if (el.spotlightSubmitBtn) el.spotlightSubmitBtn.disabled = false;
-        }
-      }
-
-      function populateBakTargetSelects() {
-        const me = normalizedPlayerName();
-        const names = collectKnownPlayers();
-        const options = names.filter((n) => normName(n) !== me);
-        const list = options.length ? options : names;
-
-        const fill = (selectEl, emptyText, preferred) => {
-          if (!selectEl) return;
-          const prev = preferred || selectEl.value;
-          if (!list.length) {
-            selectEl.innerHTML = `<option value="">${escapeHtml(emptyText)}</option>`;
-            return;
-          }
-          selectEl.innerHTML = list.map((n) =>
-            `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`
-          ).join("");
-          if (prev && list.includes(prev)) selectEl.value = prev;
-        };
-
-        fill(el.bakVoteTarget, "Nog geen spelers verbonden");
-        fill(el.bakPerfTarget, "Nog geen spelers verbonden", currentBakLeader?.targetPlayer || "");
-      }
-
-      function renderBakRound() {
-        if (el.bakVoteCountLabel) {
-          const n = currentBakVotes.length;
-          el.bakVoteCountLabel.textContent = `${n} ${n === 1 ? "vote" : "votes"}`;
-        }
-        if (el.bakLeaderLabel) {
-          el.bakLeaderLabel.textContent = currentBakLeader ? currentBakLeader.targetPlayer : "Nog geen stemmen";
-        }
-        if (el.bakTieNote) {
-          if (currentBakWasTie && currentBakTiedPlayers.length > 1) {
-            const names = currentBakTiedPlayers.map((r) => r.targetPlayer).join(" & ");
-            el.bakTieNote.textContent = `Tie between ${names} — randomly selected ${currentBakLeader?.targetPlayer || ""}.`;
-            el.bakTieNote.hidden = false;
-          } else {
-            el.bakTieNote.hidden = true;
-          }
-        }
-        if (el.rerollBakTieBtn) {
-          const isHostVisible = el.hostCard && !el.hostCard.hidden;
-          el.rerollBakTieBtn.hidden = !(currentBakWasTie && currentBakTiedPlayers.length > 1 && isHostVisible);
-        }
-        if (el.bakLeaderVotes) {
-          const v = Number(currentBakLeader?.votes || 0);
-          el.bakLeaderVotes.textContent = `${v} ${v === 1 ? "vote" : "votes"}`;
-        }
-        if (el.bakTallyList) {
-          el.bakTallyList.innerHTML = currentBakTally.length
-            ? currentBakTally.map((row, idx) =>
-                `<div class="pool-item"><span>#${idx + 1} <strong>${escapeHtml(row.targetPlayer)}</strong></span><span class="detail">${row.votes} votes</span></div>`
-              ).join("")
-            : '<div class="detail">No Bak votes yet.</div>';
-        }
-        if (el.bakPerfList) {
-          el.bakPerfList.innerHTML = currentBakPerformances.length
-            ? currentBakPerformances.slice().reverse().map((p) =>
-                `<div class="pool-item"><span><strong>${escapeHtml(p.targetPlayer)}</strong> · ${p.score}/5${p.note ? ` — "${escapeHtml(p.note)}"` : ""}</span><span class="detail">by ${escapeHtml(p.judge)}</span></div>`
-              ).join("")
-            : '<div class="detail">No Bak performances judged yet.</div>';
-        }
-      }
-
-      function isOwnEntry(entry) {
-        const me = normalizedPlayerName();
-        if (!me) return false;
-        return normName(entry?.player) === me;
-      }
-
-      function findMyVoteOn(item) {
-        const me = normalizedPlayerName();
-        if (!me) return null;
-        const votes = Array.isArray(item?.votes) ? item.votes : [];
-        return votes.find((v) => normName(v?.voter) === me) || null;
-      }
-
-      function buildGuestLink() {
-        const url = new URL(window.location.href);
-        url.searchParams.delete("host");
-        url.searchParams.set("room", cleanRoom(el.roomCode?.value));
-        return url.toString();
-      }
-
-      async function copyGuestLink() {
-        const link = buildGuestLink();
-        try {
-          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(link);
-          else window.prompt("Copy guest link:", link);
-          if (el.copyGuestLinkBtn) {
-            const orig = el.copyGuestLinkBtn.textContent;
-            el.copyGuestLinkBtn.textContent = "Copied!";
-            setTimeout(() => { el.copyGuestLinkBtn.textContent = orig; }, 1600);
-          }
-          if (el.activityLog) el.activityLog.textContent = `Copied guest link: ${link}`;
-        } catch {
-          window.prompt("Copy guest link:", link);
-        }
-      }
-
-      function syncRoundAndFinaleUI() {
-        const isJudging = !isEnded && currentPhase === "judging";
-        const isBakRound = !isEnded && (currentPhase === "bak" || currentRound === 4);
-        const isPhotoUploadOpen = !isEnded && !isBakRound && currentRound <= 3;
-        const isCaptionJudgingOpen = !isEnded && !isJudging && !isBakRound && currentRound === 3;
-        const isPhotoOnlySubmitRound = !isEnded && !isJudging && !isBakRound && currentRound === 3;
-        const expectedAction = ROUND_ACTIONS[currentRound] || "judge_trivia";
-
-        if (el.entryAction) el.entryAction.value = expectedAction;
-        if (el.textEntryFields) el.textEntryFields.hidden = isPhotoOnlySubmitRound;
-        if (el.questionWrap) el.questionWrap.style.display = currentRound === 1 || currentRound === 2 ? "grid" : "none";
-        if (el.bakQuestionBanner) el.bakQuestionBanner.hidden = !isBakRound;
-        if (el.bakRoundCard) el.bakRoundCard.hidden = !isBakRound;
-        if (el.answerText) el.answerText.required = !isPhotoOnlySubmitRound;
-
-        if (el.photoRoundTitle) {
-          el.photoRoundTitle.textContent = isCaptionJudgingOpen
-            ? "Round 3 · Photo Upload & Caption Battle"
-            : "Photo Upload (Open From Round 1)";
-        }
-        if (el.photoRoundHint) {
-          el.photoRoundHint.textContent = isCaptionJudgingOpen
-            ? "Upload photos, add captions, and vote on the funniest caption."
-            : "Upload your photo now so it is ready; captions and voting stay in Round 3.";
-        }
-
-        if (el.roundPill) {
-          if (isEnded) el.roundPill.textContent = "Final";
-          else if (isJudging) el.roundPill.textContent = "Judging";
-          else el.roundPill.textContent = `Round ${currentRound}`;
-          el.roundPill.className = isEnded ? "pill gold" : "pill";
-        }
-
-        if (el.openNextRoundBtn) {
-          el.openNextRoundBtn.textContent = currentRound < 4 ? `Open Round ${currentRound + 1}` : "Round 4 Active";
-          el.openNextRoundBtn.disabled = isBusy || isEnded || isJudging || currentRound >= 4;
-        }
-        if (el.startJudgingBtn) {
-          el.startJudgingBtn.disabled = isBusy || isEnded || isJudging || isBakRound;
-        }
-        if (el.hostJudgingRow) el.hostJudgingRow.hidden = !isJudging;
-        if (el.nextQuestionBtn) {
-          const allVoted = Boolean(currentJudging?.allVoted);
-          const isLast = (currentJudging?.index ?? 0) + 1 >= (currentJudging?.total ?? 1);
-          el.nextQuestionBtn.textContent = isLast ? "Finish Judging → Open Bak" : "Next Question";
-          el.nextQuestionBtn.disabled = isBusy || !isJudging || !allVoted;
-        }
-        if (el.forceNextQuestionBtn) el.forceNextQuestionBtn.disabled = isBusy || !isJudging;
-        if (el.endSessionBtn) el.endSessionBtn.disabled = isBusy || isEnded;
-
-        if (el.submitCard) el.submitCard.hidden = isEnded || isBakRound;
-        if (el.photoRoundCard) el.photoRoundCard.hidden = !isPhotoUploadOpen;
-        if (el.poolCard) el.poolCard.hidden = isEnded || isPhotoOnlySubmitRound || isBakRound;
-        if (el.queueCard) el.queueCard.hidden = isEnded || isBakRound;
-        if (el.myAnswersCard) el.myAnswersCard.hidden = isEnded;
-
-        populateQuestionSelect();
-        syncAlreadyAnsweredUI();
-        renderSpotlightUI();
-
-        const topLeader = currentPlayers[0];
-        if (el.winnerBanner) {
-          el.winnerBanner.hidden = !isEnded;
-          if (isEnded) {
-            if (topLeader) {
-              if (el.winnerName) el.winnerName.textContent = topLeader.name;
-              if (el.winnerScore) {
-                el.winnerScore.textContent = `${topLeader.total} pts (R1 ${Number(topLeader.r1 || 0)} · R2 ${Number(topLeader.r2 || 0)} · R3 ${Number(topLeader.r3 || 0)} · R4 ${Number(topLeader.r4 || 0)} · Peer ${Number(topLeader.peer || 0)})`;
-              }
-            } else {
-              if (el.winnerName) el.winnerName.textContent = "No scores yet";
-              if (el.winnerScore) el.winnerScore.textContent = "Reset room to start a fresh party.";
-            }
-          }
-        }
-      }
-
-      function renderQuestionPool(questions) {
-        if (!el.poolList || !el.poolCountLabel) return;
-        const list = Array.isArray(questions) ? questions : [];
-        el.poolCountLabel.textContent = `${list.length} ${list.length === 1 ? "question" : "questions"}`;
-        if (!list.length) {
-          el.poolList.innerHTML = '<div class="detail">No player questions submitted yet.</div>';
-          return;
-        }
-        el.poolList.innerHTML = list.map((q) =>
-          `<div class="pool-item"><span>${escapeHtml(q.text)}</span><span class="detail">by <strong>${escapeHtml(q.author)}</strong></span></div>`
-        ).join("");
-      }
-
-      function renderPhotoGallery() {
-        if (!el.photoGallery || !el.photoCountLabel) return;
-        el.photoCountLabel.textContent = `${currentPhotos.length} ${currentPhotos.length === 1 ? "photo" : "photos"}`;
-        if (!currentPhotos.length) {
-          el.photoGallery.innerHTML = '<div class="detail">No photos uploaded yet.</div>';
-          return;
-        }
-
-        const me = normalizedPlayerName();
-        const canJudgeCaptions = !isEnded && currentPhase !== "judging" && currentRound === 3;
-
-        el.photoGallery.innerHTML = currentPhotos.slice().reverse().map((photo) => {
-          const photoCaptions = currentCaptions.filter((c) => c.photoId === photo.id);
-          const captionsHtml = photoCaptions.length
-            ? photoCaptions.map((cap) => {
-                const isMine = me && normName(cap.author) === me;
-                const votes = Array.isArray(cap.votes) ? cap.votes : [];
-                const avg = votes.length
-                  ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
-                  : "—";
-                const myVote = findMyVoteOn(cap);
-                const voteUi = !canJudgeCaptions
-                  ? `<div class="detail">Judging opens in Round 3</div>`
-                  : isMine
-                    ? `<div class="detail">Your caption (can't self-vote) · Avg ${avg} (${votes.length})</div>`
-                    : `<div class="vote-controls" data-caption-id="${escapeHtml(cap.id)}">
-                         ${myVote ? `<span class="voted-badge">Voted ${escapeHtml(String(myVote.points))}/5</span>` : ""}
-                         <select class="caption-vote-points" aria-label="Caption score">
-                           <option value="5"${Number(myVote?.points) === 5 ? " selected" : ""}>5</option>
-                           <option value="4"${Number(myVote?.points) === 4 ? " selected" : ""}>4</option>
-                           <option value="3"${!myVote || Number(myVote?.points) === 3 ? " selected" : ""}>3</option>
-                           <option value="2"${Number(myVote?.points) === 2 ? " selected" : ""}>2</option>
-                           <option value="1"${Number(myVote?.points) === 1 ? " selected" : ""}>1</option>
-                         </select>
-                         <button type="button" class="ghost vote-caption-btn">${myVote ? "Update" : "Vote"}</button>
-                         <span class="detail">Avg ${avg} (${votes.length})</span>
-                       </div>`;
-                return `
-                  <div class="caption-item">
-                    <div><strong>${escapeHtml(cap.text)}</strong> <span class="detail">by ${escapeHtml(cap.author)}</span></div>
-                    ${voteUi}
-                  </div>
-                `;
-              }).join("")
-            : `<div class="detail">${canJudgeCaptions ? "No captions yet—add the first one." : "Saved for Round 3 judging."}</div>`;
-
-          const captionFormHtml = canJudgeCaptions
-            ? `<div class="row" style="gap:6px;">
-                 <input class="caption-input" type="text" maxlength="220" placeholder="Write a funny caption..." style="flex:1;min-width:160px;" />
-                 <button type="button" class="ghost add-caption-btn">Caption</button>
-               </div>`
-            : "";
-
-          return `
-            <div class="photo-card" data-photo-id="${escapeHtml(photo.id)}">
-              <img src="${escapeHtml(photo.url)}" alt="Photo by ${escapeHtml(photo.uploader)}" loading="lazy" />
-              <div class="detail">Uploaded by <strong>${escapeHtml(photo.uploader)}</strong></div>
-              <div class="caption-list">${captionsHtml}</div>
-              ${captionFormHtml}
-            </div>
-          `;
-        }).join("");
-      }
-
-      function resolveQuestionText(entry) {
-        if (entry?.action === "judge_bak") return ROUND4_QUESTION;
-        if (entry?.action === "judge_new_year_photo") return "";
-        const direct = String(entry?.questionText || "").trim();
-        if (direct) return direct;
-        const qid = String(entry?.questionId || "").trim();
-        const fromPool = currentQuestions.find((q) => q.id === qid)?.text;
-        return fromPool || TRIVIA_QUESTIONS[qid] || "";
-      }
-
-      function setHostVisible(visible, persist = false) {
-        if (el.hostCard) {
-          el.hostCard.hidden = !visible;
-          el.hostCard.style.display = visible ? "grid" : "none";
-        }
-        if (el.cardsGrid) el.cardsGrid.classList.toggle("single-col", !visible);
-        renderBakRound();
-        if (persist) {
-          try {
-            if (visible) localStorage.setItem(HOST_UNLOCK_KEY, "1");
-            else localStorage.removeItem(HOST_UNLOCK_KEY);
-          } catch {}
-        }
-      }
-
-      function applyUrlParams() {
-        const params = new URLSearchParams(window.location.search);
-        const roomParam = params.get("room");
-        if (roomParam && el.roomCode) el.roomCode.value = cleanRoom(roomParam);
-        try { localStorage.removeItem(HOST_UNLOCK_KEY); } catch {}
-        setHostVisible(params.get("host") === "1", false);
+      function headers(includePass = false) {
+        const h = { "Content-Type": "application/json" };
+        const pass = String(el.gamePass.value || "").trim();
+        if (includePass && pass) h["X-Game-Pass"] = pass;
+        return h;
       }
 
       function saveConfig() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            workerUrl: cleanUrl(el.workerUrl?.value),
-            roomCode: cleanRoom(el.roomCode?.value),
-            hostName: String(el.hostName?.value || "Derk").trim(),
-            playerCount: Number(el.playerCount?.value || 10),
-            gamePass: String(el.gamePass?.value || "")
+            workerUrl: cleanUrl(el.workerUrl.value),
+            roomCode: cleanRoom(el.roomCode.value),
+            hostName: el.hostName.value.trim() || "Derk",
+            playerCount: Number(el.playerCount.value || 10)
           }));
         } catch {}
       }
 
       function loadConfig() {
+        const params = new URLSearchParams(location.search);
         try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-          if (saved) {
-            if (saved.workerUrl && el.workerUrl) el.workerUrl.value = saved.workerUrl;
-            if (saved.roomCode && el.roomCode) el.roomCode.value = saved.roomCode;
-            if (saved.hostName && el.hostName) el.hostName.value = saved.hostName;
-            if (saved.playerCount && el.playerCount) el.playerCount.value = saved.playerCount;
-            if (saved.gamePass && el.gamePass) el.gamePass.value = saved.gamePass;
-          }
-          const lockedName = String(localStorage.getItem(playerStorageKey()) || "").trim();
-          const savedSession = String(localStorage.getItem(sessionStorageKey()) || "").trim();
-          if (savedSession) currentSessionId = savedSession;
-          if (lockedName && el.playerName) {
-            el.playerName.value = lockedName;
-            playerLocked = true;
-          }
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          if (saved.workerUrl) el.workerUrl.value = saved.workerUrl;
+          if (saved.roomCode) el.roomCode.value = saved.roomCode;
+          if (saved.hostName) el.hostName.value = saved.hostName;
+          if (saved.playerCount) el.playerCount.value = saved.playerCount;
+        } catch {}
+        if (params.get("room")) el.roomCode.value = cleanRoom(params.get("room"));
+        if (params.get("host") === "1") {
+          try { sessionStorage.setItem(HOST_UNLOCK_KEY, "1"); } catch {}
+        }
+        let hostUnlocked = false;
+        try { hostUnlocked = sessionStorage.getItem(HOST_UNLOCK_KEY) === "1"; } catch {}
+        el.hostCard.hidden = !hostUnlocked;
+        el.cardsGrid.classList.toggle("single-col", !hostUnlocked);
+
+        const room = cleanRoom(el.roomCode.value);
+        try {
+          const p = localStorage.getItem(`ricardis_player_name_${room}`);
+          if (p) { el.playerName.value = p; playerLocked = true; }
         } catch {}
         syncPlayerLockUI();
       }
 
-      function setStatus(text, detail = "", mode = "") {
-        if (el.statusPill) {
-          el.statusPill.textContent = text;
-          el.statusPill.className = mode ? `pill ${mode}` : "pill";
-        }
-        if (el.statusDetail && detail) el.statusDetail.textContent = detail;
+      function syncPlayerLockUI() {
+        const name = el.playerName.value.trim();
+        const locked = Boolean(playerLocked && name);
+        el.playerSetupWrap.hidden = locked;
+        el.playerLockedWrap.hidden = !locked;
+        el.lockedPlayerLabel.textContent = name || "—";
+        el.votingAsLabel.textContent = name || "—";
       }
 
-      function applyRoomState(data, fallbackRoom) {
-        const roomKey = cleanRoom(data.room || fallbackRoom);
-        const incomingSessionId = String(data.sessionId || "").trim();
-        let savedSessionId = "";
-        try { savedSessionId = String(localStorage.getItem(sessionStorageKey(roomKey)) || "").trim(); } catch {}
-
-        if (incomingSessionId && savedSessionId && incomingSessionId !== savedSessionId) {
-          playerLocked = false;
-          if (el.playerName) el.playerName.value = "";
-          try { localStorage.removeItem(playerStorageKey(roomKey)); } catch {}
-          syncPlayerLockUI();
-        }
-        if (incomingSessionId) {
-          currentSessionId = incomingSessionId;
-          try { localStorage.setItem(sessionStorageKey(roomKey), incomingSessionId); } catch {}
-        }
-
-        currentRound = [1, 2, 3, 4].includes(Number(data.round)) ? Number(data.round) : 1;
-        currentPhase = String(data.phase || "answering");
-        currentJudging = data.judging || null;
-        isEnded = Boolean(data.ended);
-        currentPlayers = Array.isArray(data.players) ? data.players : [];
-        currentConnectedPlayers = Array.isArray(data.connectedPlayers) ? data.connectedPlayers : [];
-        currentEntries = Array.isArray(data.entries) ? data.entries : [];
-        currentQuestions = Array.isArray(data.questions) ? data.questions : [];
-        currentPhotos = Array.isArray(data.photos) ? data.photos : [];
-        currentCaptions = Array.isArray(data.captions) ? data.captions : [];
-        currentBakVotes = Array.isArray(data.bakVotes) ? data.bakVotes : [];
-        currentBakTally = Array.isArray(data.bakTally) ? data.bakTally : [];
-        currentBakLeader = data.bakLeader || null;
-        currentBakTiedPlayers = Array.isArray(data.bakTiedPlayers) ? data.bakTiedPlayers : [];
-        currentBakWasTie = Boolean(data.bakWasTie);
-        currentBakPerformances = Array.isArray(data.bakPerformances) ? data.bakPerformances : [];
-        currentSpotlightPlayer = String(data.spotlightPlayer || "").trim();
-        currentSpotlightSpeech = data.spotlightSpeech || null;
-
-        populateSpotlightSelect();
-        populateBakTargetSelects();
-        renderBakRound();
-        renderQuestionPool(currentQuestions);
-        populateQuestionSelect();
-        renderPhotoGallery();
-        renderPeerQueue(currentEntries);
-        renderMyAnswers(currentEntries);
-        renderLeaderboard(currentPlayers);
-        syncRoundAndFinaleUI();
-        setStatus(
-          isEnded ? "Ended" : (currentPhase === "judging" ? "Judging" : `Live: ${currentPhotos.length} photos`),
-          `Room ${data.room || fallbackRoom} · ${isEnded ? "Final results" : (currentPhase === "judging" ? "Per-question judging" : `Round ${currentRound}`)}`,
-          isEnded ? "gold" : "ok"
-        );
+      function collectPlayers() {
+        return Array.from(new Set([
+          el.hostName.value.trim(),
+          ...state.connectedPlayers,
+          ...state.players.map((p) => p.name),
+          ...state.entries.map((e) => e.player),
+          ...state.photos.map((p) => p.uploader),
+          ...state.questions.map((q) => q.author)
+        ].map((n) => String(n || "").trim()).filter(Boolean)));
       }
 
-      function renderLeaderboard(players) {
-        if (!el.leaderboardBody) return;
-        if (!Array.isArray(players) || players.length === 0) {
-          el.leaderboardBody.innerHTML = '<tr><td colspan="7">No scores yet.</td></tr>';
-          return;
+      async function api(action, payload = {}, isHostAction = false) {
+        if (isBusy) return null;
+        isBusy = true;
+        try {
+          const base = cleanUrl(el.workerUrl.value);
+          const room = cleanRoom(el.roomCode.value);
+          const res = await fetch(`${base}/?room=${encodeURIComponent(room)}`, {
+            method: "POST",
+            headers: headers(isHostAction),
+            body: JSON.stringify({ room, action, ...payload })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.ok === false) {
+            log(`Error: ${data.error || res.status}`);
+            return null;
+          }
+          applyState(data);
+          return data;
+        } finally {
+          isBusy = false;
         }
-        el.leaderboardBody.innerHTML = players.map((p, idx) => {
-          const r1 = Number(p.r1 || 0);
-          const r2 = Number(p.r2 || 0);
-          const r3 = Number(p.r3 || 0);
-          const r4 = Number(p.r4 || 0);
-          const peer = Number(p.peer || 0);
-          const total = Number(p.total ?? (r1 + r2 + r3 + r4 + peer));
-          const isWinner = isEnded && idx === 0;
-          return `<tr class="${isWinner ? "winner-row" : ""}"><td>${isWinner ? "✦ " : ""}<strong>${escapeHtml(p.name)}</strong></td><td>${r1}</td><td>${r2}</td><td>${r3}</td><td>${r4}</td><td>${peer}</td><td><strong>${total}</strong></td></tr>`;
-        }).join("");
       }
 
-      function renderMyAnswers(entries) {
-        if (!el.myAnswersList || !el.myAnswersCountLabel) return;
-        const me = normalizedPlayerName();
-        if (!me) {
-          el.myAnswersCountLabel.textContent = "Read-only";
-          el.myAnswersList.innerHTML = '<div class="detail">Enter your Player Name to see your answers and reactions.</div>';
-          return;
-        }
-        const mine = (Array.isArray(entries) ? entries : []).filter((e) => isOwnEntry(e));
-        el.myAnswersCountLabel.textContent = `${mine.length} ${mine.length === 1 ? "entry" : "entries"} · Read-only`;
-        if (!mine.length) {
-          el.myAnswersList.innerHTML = '<div class="detail">No entries posted under your name yet.</div>';
-          return;
-        }
-        el.myAnswersList.innerHTML = mine.slice().reverse().map((entry) => {
-          const votes = Array.isArray(entry.votes) ? entry.votes : [];
-          const avg = votes.length
-            ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
-            : "—";
-          const notes = votes.map((v) => String(v?.note || "").trim()).filter(Boolean);
-          const questionText = resolveQuestionText(entry);
-          const reactionsHtml = notes.length
-            ? `<div class="reactions">${notes.map((n) => `<span class="reaction-chip">"${escapeHtml(n)}"</span>`).join("")}</div>`
-            : `<div class="detail">No one-liner reactions yet.</div>`;
-          return `
-            <div class="entry">
-              <div class="entry-top">
-                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(entry.questionId || "Entry")}</span>
-                <span>Peer avg: ${avg} (${votes.length} votes)</span>
-              </div>
-              ${questionText ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>` : ""}
-              <div class="entry-answer">${escapeHtml(entry.answer)}</div>
-              ${reactionsHtml}
-            </div>
-          `;
-        }).join("");
+      async function registerPlayerName(name) {
+        const clean = String(name || "").trim();
+        if (!clean) return;
+        el.playerName.value = clean;
+        playerLocked = true;
+        try { localStorage.setItem(`ricardis_player_name_${cleanRoom(el.roomCode.value)}`, clean); } catch {}
+        syncPlayerLockUI();
+        renderAll();
+        if (!state.ended) await api("join_room", { player: clean });
       }
 
-      function renderPeerQueue(entries) {
-        if (!el.peerQueue) return;
+      function populateQuestions() {
+        const prev = el.questionId.value;
+        const options = state.round === 2 && state.questions.length
+          ? state.questions.map((q) => [q.id, `${q.author}: ${q.text}`])
+          : Object.entries(TRIVIA_QUESTIONS).map(([id, text]) => [id, `${id.toUpperCase()}: ${text}`]);
+        el.questionId.innerHTML = options.map(([id, label]) => `<option value="${esc(id)}">${esc(label)}</option>`).join("");
+        if (options.some(([id]) => id === prev)) el.questionId.value = prev;
+        const selId = el.questionId.value;
+        const found = options.find(([id]) => id === selId);
+        el.questionPreview.textContent = found ? found[1] : "";
+      }
 
-        if (currentPhase !== "judging") {
-          if (el.judgingBanner) el.judgingBanner.hidden = true;
-          if (el.ownEntriesHiddenNote) el.ownEntriesHiddenNote.textContent = "";
-          el.peerQueue.innerHTML = '<div class="detail">Judging starts after the question rounds, before Round 4 Bak.</div>';
-          return;
-        }
+      function renderAll() {
+        const me = normName(el.playerName.value);
+        const isHost = !el.hostCard.hidden;
 
-        const activeQ = currentJudging;
-        if (el.judgingBanner) {
+        el.roundPill.textContent = `Round ${state.round}`;
+        el.statusPill.textContent = state.ended ? "Ended" : state.phase === "judging" ? "Judging" : state.phase === "bak" ? "Bak" : "Answering";
+        el.statusDetail.textContent = `Room ${cleanRoom(el.roomCode.value)} · ${state.connectedPlayers.length} players`;
+
+        el.entryAction.value = ROUND_ACTIONS[state.round] || "judge_trivia";
+        const isBak = state.phase === "bak" || Number(state.round) === 4;
+        const isPhoto = Number(state.round) === 3 && state.phase !== "judging" && !isBak;
+        el.questionWrap.hidden = isBak || state.round === 3;
+        el.bakQuestionBanner.hidden = !isBak;
+        el.textEntryFields.hidden = isPhoto || state.ended;
+        el.submitBtn.disabled = state.ended || state.phase === "judging";
+
+        el.bakRoundCard.hidden = !isBak && !state.ended;
+        el.photoRoundCard.hidden = !(Number(state.round) === 3 || state.photos.length > 0);
+        el.hostJudgingRow.hidden = !(isHost && state.phase === "judging");
+
+        if (state.judging && state.judging.active) {
           el.judgingBanner.hidden = false;
-          if (el.judgingProgressLabel) {
-            el.judgingProgressLabel.textContent = `Question ${(activeQ?.index ?? 0) + 1} of ${activeQ?.total ?? 1}`;
-          }
-          if (el.judgingVotesLabel) {
-            el.judgingVotesLabel.textContent = `${activeQ?.votedCount ?? 0}/${activeQ?.requiredCount ?? 0} votes complete`;
-          }
-          if (el.judgingQuestionText) {
-            el.judgingQuestionText.textContent = activeQ?.questionText ? `Q: ${activeQ.questionText}` : "";
-          }
-          if (el.judgingRemainingLabel) {
-            const rem = Array.isArray(activeQ?.remainingVoters) ? activeQ.remainingVoters : [];
-            el.judgingRemainingLabel.textContent = rem.length
-              ? `Waiting for votes from: ${rem.join(", ")}`
-              : "Everyone has finished voting on this question.";
-          }
+          el.judgingProgressLabel.textContent = `Question ${state.judging.index + 1} of ${state.judging.total}`;
+          el.judgingVotesLabel.textContent = `${state.judging.votedCount}/${state.judging.requiredCount} votes`;
+          el.judgingQuestionText.textContent = state.judging.questionText;
+          el.judgingRemainingLabel.textContent = state.judging.remainingVoters.length
+            ? `Waiting on: ${state.judging.remainingVoters.join(", ")}`
+            : "All votes in";
+          el.nextQuestionBtn.disabled = !state.judging.allVoted;
+        } else {
+          el.judgingBanner.hidden = true;
         }
 
-        const qEntries = (Array.isArray(entries) ? entries : []).filter(
-          (e) =>
-            e.action === activeQ?.action &&
-            String(e.questionId || "q1") === String(activeQ?.questionId || "q1")
-        );
-        const visibleEntries = qEntries.filter((e) => !isOwnEntry(e));
-        const hiddenCount = qEntries.length - visibleEntries.length;
+        populateQuestions();
 
-        if (el.ownEntriesHiddenNote) {
-          el.ownEntriesHiddenNote.textContent = hiddenCount > 0
-            ? ` · ${hiddenCount} of your ${hiddenCount === 1 ? "answer" : "answers"} hidden`
-            : "";
-        }
-        if (!visibleEntries.length) {
-          const msg = hiddenCount > 0
-            ? "Your own answer is hidden. No other responses for this question."
-            : "No responses for this question yet.";
-          el.peerQueue.innerHTML = `<div class="detail">${escapeHtml(msg)}</div>`;
-          return;
-        }
+        // Pool
+        el.poolCountLabel.textContent = `${state.questions.length} questions`;
+        el.poolList.innerHTML = state.questions.length
+          ? state.questions.map((q) => `<div class="pool-item"><strong>${esc(q.author)}</strong><span>${esc(q.text)}</span></div>`).join("")
+          : `<div class="detail">No player questions submitted yet.</div>`;
 
-        el.peerQueue.innerHTML = visibleEntries.slice().reverse().map((entry) => {
-          const questionText = resolveQuestionText(entry);
-          const votes = Array.isArray(entry.votes) ? entry.votes : [];
-          const avg = votes.length
-            ? (votes.reduce((s, v) => s + Number(v.points || 0), 0) / votes.length).toFixed(1)
-            : "—";
-          const myVote = findMyVoteOn(entry);
-          const myNote = myVote?.note ? ` · "${escapeHtml(myVote.note)}"` : "";
-          const votedBadge = myVote ? `<span class="voted-badge">Voted ${escapeHtml(String(myVote.points))}/5${myNote}</span>` : "";
-          const selectedPoints = myVote ? Number(myVote.points) : 3;
-          const noteValue = myVote?.note ? escapeHtml(myVote.note) : "";
-          const badge = entry.action === "judge_round2" ? "Round 2 Pool" : entry.questionId || "Trivia";
-          return `
-            <div class="entry${myVote ? " voted" : ""}" data-entry-id="${escapeHtml(entry.id)}">
-              <div class="entry-top">
-                <span><strong>${escapeHtml(entry.player)}</strong> · ${escapeHtml(badge)}</span>
-                <span class="entry-meta-right">${votedBadge}<span>Peer avg: ${avg} (${votes.length} votes)</span></span>
-              </div>
-              ${questionText ? `<div class="entry-question">Q: ${escapeHtml(questionText)}</div>` : ""}
-              <div class="entry-answer">${escapeHtml(entry.answer)}</div>
-              <div class="vote-controls">
-                <select class="vote-points" aria-label="Score">
-                  <option value="5"${selectedPoints === 5 ? " selected" : ""}>5 — Super 'Vo (+5)</option>
-                  <option value="4"${selectedPoints === 4 ? " selected" : ""}>4 — Sterk (+4)</option>
-                  <option value="3"${selectedPoints === 3 ? " selected" : ""}>3 — Prima (+3)</option>
-                  <option value="2"${selectedPoints === 2 ? " selected" : ""}>2 — Matig (+2)</option>
-                  <option value="1"${selectedPoints === 1 ? " selected" : ""}>1 — Zwak (+1)</option>
-                </select>
-                <input class="vote-note" type="text" value="${noteValue}" placeholder="Optional one-liner..." />
-                <button type="button" class="cast-vote-btn">${myVote ? "Update Vote" : "Cast Vote"}</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
+        // Peer queue (active judging question only, excluding own entries)
+        const activeQ = state.judging?.active ? state.judging : null;
+        const queueEntries = activeQ
+          ? state.entries.filter((e) => e.action === activeQ.action && String(e.questionId || "q1") === String(activeQ.questionId || "q1") && normName(e.player) !== me)
+          : [];
 
-      async function submitBakVote(event) {
-        event.preventDefault();
-        if (isEnded || currentPhase !== "bak") return;
-        const voter = String(el.playerName?.value || "").trim();
-        const targetPlayer = String(el.bakVoteTarget?.value || "").trim();
-        if (!voter || !targetPlayer) return;
-        if (normName(voter) === normName(targetPlayer)) {
-          if (el.activityLog) el.activityLog.textContent = "Je kunt niet op jezelf stemmen.";
-          return;
-        }
-        await registerPlayerName(voter);
-        saveConfig();
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        isBusy = true;
-        if (el.bakVoteBtn) el.bakVoteBtn.disabled = true;
-        try {
-          const res = await fetch(`${base}/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "cast_bak_vote", room, voter, targetPlayer })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          applyRoomState(data, room);
-          if (el.activityLog) el.activityLog.textContent = `Gestemd op ${targetPlayer} om een bak te trekken.`;
-        } catch (err) {
-          if (el.activityLog) el.activityLog.textContent = `Bak vote failed: ${err.message || "Request failed"}`;
-        } finally {
-          isBusy = false;
-          if (el.bakVoteBtn) el.bakVoteBtn.disabled = false;
-        }
-      }
+        el.peerQueue.innerHTML = queueEntries.length
+          ? queueEntries.map((e) => {
+              const myVote = (e.votes || []).find((v) => normName(v.voter) === me);
+              const chips = (e.votes || []).map((v) => `<span class="reaction-chip">${esc(v.voter)}: ${v.points}/5${v.note ? ` — ${esc(v.note)}` : ""}</span>`).join("");
+              return `
+                <div class="entry ${myVote ? "voted" : ""}" data-entry-id="${esc(e.id)}">
+                  <div class="entry-top">
+                    <strong>${esc(e.player)}</strong>
+                    <span>${myVote ? `<span class="voted-badge">Voted ${myVote.points}/5</span>` : `${e.voteCount ?? (e.votes || []).length} votes`}</span>
+                  </div>
+                  <div class="entry-question">${esc(e.questionText || e.questionId)}</div>
+                  <div class="entry-answer">${esc(e.answer)}</div>
+                  ${chips ? `<div class="reactions">${chips}</div>` : ""}
+                  <div class="vote-controls">
+                    <select class="vote-points">
+                      ${[5, 4, 3, 2, 1].map((p) => `<option value="${p}" ${(myVote?.points ?? 3) === p ? "selected" : ""}>${p} pts</option>`).join("")}
+                    </select>
+                    <input class="vote-note" type="text" maxlength="160" placeholder="Short note..." value="${esc(myVote?.note || "")}" />
+                    <button type="button" class="primary vote-submit-btn">${myVote ? "Update Vote" : "Cast Vote"}</button>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<div class="detail">${activeQ ? "No other entries to judge on this question." : "Judging starts after the host opens judging."}</div>`;
 
-      async function submitBakPerf(event) {
-        event.preventDefault();
-        if (isEnded || currentPhase !== "bak") return;
-        const judge = String(el.playerName?.value || "").trim();
-        const targetPlayer = String(el.bakPerfTarget?.value || "").trim();
-        const score = Number(el.bakPerfScore?.value || 3);
-        const note = String(el.bakPerfNote?.value || "").trim();
-        if (!judge || !targetPlayer) return;
-        if (normName(judge) === normName(targetPlayer)) {
-          if (el.activityLog) el.activityLog.textContent = "Je kunt je eigen bak niet beoordelen.";
-          return;
-        }
-        await registerPlayerName(judge);
-        saveConfig();
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        isBusy = true;
-        if (el.bakPerfBtn) el.bakPerfBtn.disabled = true;
-        try {
-          const res = await fetch(`${base}/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "judge_bak_performance", room, judge, targetPlayer, score, note })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          if (el.bakPerfNote) el.bakPerfNote.value = "";
-          applyRoomState(data, room);
-          if (el.activityLog) el.activityLog.textContent = `Bak-performance van ${targetPlayer} beoordeeld (${score}/5).`;
-        } catch (err) {
-          if (el.activityLog) el.activityLog.textContent = `Performance vote failed: ${err.message || "Request failed"}`;
-        } finally {
-          isBusy = false;
-          if (el.bakPerfBtn) el.bakPerfBtn.disabled = false;
+        // My answers
+        const mine = me ? state.entries.filter((e) => normName(e.player) === me) : [];
+        el.myAnswersCountLabel.textContent = `${mine.length} answers`;
+        el.myAnswersList.innerHTML = mine.length
+          ? mine.map((e) => `<div class="entry"><div class="entry-question">${esc(e.questionText || e.questionId)}</div><div class="entry-answer">${esc(e.answer)}</div><div class="detail">${(e.votes || []).length} revealed votes</div></div>`).join("")
+          : `<div class="detail">Enter your Player Name to see your answers.</div>`;
+
+        // Photos & captions
+        el.photoCountLabel.textContent = `${state.photos.length} photos`;
+        el.photoGallery.innerHTML = state.photos.length
+          ? state.photos.map((p) => {
+              const caps = state.captions.filter((c) => c.photoId === p.id);
+              return `
+                <div class="photo-card" data-photo-id="${esc(p.id)}">
+                  <img src="${esc(p.url)}" alt="Photo by ${esc(p.uploader)}" loading="lazy" />
+                  <div class="detail">Uploaded by <strong>${esc(p.uploader)}</strong></div>
+                  <div class="caption-list">
+                    ${caps.map((c) => {
+                      const sum = (c.votes || []).reduce((a, v) => a + Number(v.points || 0), 0);
+                      const canVote = me && normName(c.author) !== me;
+                      return `<div class="caption-item"><div><strong>${esc(c.author)}:</strong> ${esc(c.text)} <span class="detail">(${sum} pts)</span></div>${canVote ? `<div class="row"><button type="button" class="ghost cap-vote-btn" data-cap-id="${esc(c.id)}" data-pts="5">+5</button><button type="button" class="ghost cap-vote-btn" data-cap-id="${esc(c.id)}" data-pts="3">+3</button></div>` : ""}</div>`;
+                    }).join("")}
+                  </div>
+                  ${Number(state.round) === 3 && !state.ended ? `<div class="row"><input class="cap-input" type="text" maxlength="160" placeholder="Add caption..." style="flex:1;" /><button type="button" class="primary cap-submit-btn">Caption</button></div>` : ""}
+                </div>
+              `;
+            }).join("")
+          : `<div class="detail">No photos uploaded yet.</div>`;
+
+        // Spotlight
+        const players = collectPlayers();
+        el.spotlightPlayerSelect.innerHTML = `<option value="">None (off)</option>` + players.map((p) => `<option value="${esc(p)}" ${state.spotlightPlayer === p ? "selected" : ""}>${esc(p)}</option>`).join("");
+        el.spotlightBox.hidden = !state.spotlightPlayer && !state.spotlightSpeech;
+        el.spotlightIntro.hidden = !state.spotlightPlayer;
+        el.spotlightIntro.textContent = state.spotlightPlayer ? `Spotlight: ${state.spotlightPlayer}` : "";
+        el.spotlightSpeechDisplay.hidden = !state.spotlightSpeech;
+        el.spotlightSpeechDisplay.textContent = state.spotlightSpeech ? `${state.spotlightSpeech.author}: ${state.spotlightSpeech.text}` : "";
+        el.spotlightForm.hidden = !(state.spotlightPlayer && normName(state.spotlightPlayer) === me);
+
+        // Bak round
+        el.bakVoteCountLabel.textContent = `${state.bakVotes.length} votes`;
+        el.bakLeaderLabel.textContent = state.bakLeader ? state.bakLeader.targetPlayer : "Nog geen stemmen";
+        el.bakLeaderVotes.textContent = state.bakLeader ? `${state.bakLeader.votes} votes` : "0 votes";
+        el.rerollBakTieBtn.hidden = !state.bakWasTie;
+        const targets = players.filter((p) => normName(p) !== me);
+        const optsHtml = targets.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+        el.bakVoteTarget.innerHTML = optsHtml;
+        el.bakPerfTarget.innerHTML = optsHtml;
+        el.bakPerfList.innerHTML = state.bakPerformances.map((p) => `<div class="pool-item"><strong>${esc(p.targetPlayer)}</strong><span>+${p.score} by ${esc(p.judge)}${p.note ? ` — ${esc(p.note)}` : ""}</span></div>`).join("");
+
+        // Leaderboard & winner
+        el.leaderboardBody.innerHTML = state.players.length
+          ? state.players.map((p, i) => `<tr class="${state.ended && i === 0 ? "winner-row" : ""}"><td>${esc(p.name)}</td><td>${p.r1}</td><td>${p.r2}</td><td>${p.r3}</td><td>${p.r4}</td><td>${p.peer}</td><td><strong>${p.total}</strong></td></tr>`).join("")
+          : `<tr><td colspan="7">No scores yet.</td></tr>`;
+        el.winnerBanner.hidden = !state.ended || !state.players.length;
+        if (state.ended && state.players.length) {
+          el.winnerName.textContent = state.players[0].name;
+          el.winnerScore.textContent = `${state.players[0].total} points`;
         }
       }
 
-      function drawSourceToJpegBlob(source, width, height) {
-        const maxDim = 1024;
-        const scale = Math.min(1, maxDim / Math.max(width, height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(width * scale));
-        canvas.height = Math.max(1, Math.round(height * scale));
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-        return new Promise((resolve, reject) => {
-          canvas.toBlob(
-            (blob) => (blob ? resolve(blob) : reject(new Error("Canvas JPEG conversion failed"))),
-            "image/jpeg",
-            0.75
-          );
-        });
+      function applyState(data) {
+        state = { ...state, ...data };
+        renderAll();
       }
 
-      async function compressImageToJpeg(file) {
-        if (typeof createImageBitmap === "function") {
-          try {
-            const bitmap = await createImageBitmap(file);
-            try {
-              return await drawSourceToJpegBlob(bitmap, bitmap.width, bitmap.height);
-            } finally {
-              if (typeof bitmap.close === "function") bitmap.close();
-            }
-          } catch {}
-        }
-
-        const objectUrl = URL.createObjectURL(file);
-        try {
-          const img = await new Promise((resolve, reject) => {
-            const elImg = new Image();
-            elImg.onload = () => resolve(elImg);
-            elImg.onerror = () => reject(new Error("Unsupported image format on this device"));
-            elImg.src = objectUrl;
-          });
-          return await drawSourceToJpegBlob(img, img.naturalWidth || 1024, img.naturalHeight || 768);
-        } finally {
-          URL.revokeObjectURL(objectUrl);
-        }
-      }
-
-      async function uploadPhoto(event) {
-        event.preventDefault();
-        if (isEnded || currentRound > 3) {
-          if (el.activityLog) el.activityLog.textContent = "Photo uploads are closed.";
-          return;
-        }
-        const uploader = String(el.playerName?.value || "").trim();
-        const file = el.photoFileInput?.files?.[0];
-        if (!uploader) {
-          if (el.activityLog) el.activityLog.textContent = "Enter your Player Name before uploading a photo.";
-          el.playerName?.focus();
-          return;
-        }
-        if (!file) {
-          if (el.activityLog) el.activityLog.textContent = "Choose a photo first.";
-          return;
-        }
-        await registerPlayerName(uploader);
-
-        saveConfig();
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-
-        isBusy = true;
-        if (el.uploadPhotoBtn) el.uploadPhotoBtn.disabled = true;
-        if (el.activityLog) el.activityLog.textContent = "Compressing & uploading photo...";
-        try {
-          const blob = await compressImageToJpeg(file);
-          const res = await fetch(`${base}/upload?room=${encodeURIComponent(room)}`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "image/jpeg",
-              "X-Room-Code": room,
-              "X-Player-Name": uploader
-            },
-            body: blob
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          if (el.photoFileInput) el.photoFileInput.value = "";
-          applyRoomState(data, room);
-          if (el.activityLog) {
-            const actionVerb = data.replaced ? "Replaced" : "Uploaded";
-            el.activityLog.textContent = `${actionVerb} ${uploader}'s photo.`;
-          }
-        } catch (err) {
-          if (el.activityLog) el.activityLog.textContent = `Upload failed: ${err.message || "Request failed"}`;
-        } finally {
-          isBusy = false;
-          if (el.uploadPhotoBtn) el.uploadPhotoBtn.disabled = false;
-        }
-      }
-
-      async function handlePhotoGalleryClick(event) {
-        if (isEnded || currentPhase === "judging" || currentRound !== 3) return;
-        const author = String(el.playerName?.value || "").trim();
-        if (!author) return;
-        await registerPlayerName(author);
-
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-
-        const addBtn = event.target.closest(".add-caption-btn");
-        if (addBtn) {
-          const card = addBtn.closest(".photo-card");
-          const photoId = card?.dataset.photoId;
-          const text = String(card?.querySelector(".caption-input")?.value || "").trim();
-          if (!photoId || !text) return;
-
-          isBusy = true;
-          addBtn.disabled = true;
-          try {
-            const res = await fetch(`${base}/`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "submit_caption", room, photoId, author, text })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-            applyRoomState(data, room);
-          } catch (err) {
-            if (el.activityLog) el.activityLog.textContent = `Caption error: ${err.message || "Request failed"}`;
-          } finally {
-            isBusy = false;
-            addBtn.disabled = false;
-          }
-          return;
-        }
-
-        const voteBtn = event.target.closest(".vote-caption-btn");
-        if (voteBtn) {
-          const wrap = voteBtn.closest("[data-caption-id]");
-          const captionId = wrap?.dataset.captionId;
-          const points = Number(wrap?.querySelector(".caption-vote-points")?.value || 3);
-          const cap = currentCaptions.find((c) => c.id === captionId);
-          if (cap && normName(cap.author) === normName(author)) return;
-
-          isBusy = true;
-          voteBtn.disabled = true;
-          try {
-            const res = await fetch(`${base}/`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "vote_caption", room, captionId, voter: author, points })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-            applyRoomState(data, room);
-          } catch (err) {
-            if (el.activityLog) el.activityLog.textContent = `Caption vote failed: ${err.message || "Request failed"}`;
-          } finally {
-            isBusy = false;
-            voteBtn.disabled = false;
-          }
-        }
-      }
-
-      async function syncRoom() {
+      async function pollState() {
         if (isBusy) return;
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        setStatus("Syncing...", `Checking ${room}`, "");
         try {
-          const res = await fetch(`${base}/state?room=${encodeURIComponent(room)}`, { cache: "no-store" });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          applyRoomState(data, room);
-        } catch (err) {
-          setStatus("Idle", `Sync failed: ${err.message || "network error"}`, "err");
-        }
+          const base = cleanUrl(el.workerUrl.value);
+          const room = cleanRoom(el.roomCode.value);
+          const h = {};
+          const pass = String(el.gamePass.value || "").trim();
+          if (pass) h["X-Game-Pass"] = pass;
+          const res = await fetch(`${base}/state?room=${encodeURIComponent(room)}`, { headers: h });
+          if (res.ok) applyState(await res.json());
+        } catch {}
       }
 
-      async function hostAction(action, extra = {}) {
-        saveConfig();
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        const pass = String(el.gamePass?.value || "");
-        isBusy = true;
-        syncRoundAndFinaleUI();
-        try {
-          const res = await fetch(`${base}/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Game-Pass": pass },
-            body: JSON.stringify({ action, room, pass, ...extra })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          applyRoomState(data, room);
-        } catch (err) {
-          if (el.activityLog) el.activityLog.textContent = `Host action failed: ${err.message || "Request failed"}`;
-        } finally {
-          isBusy = false;
-          syncRoundAndFinaleUI();
-        }
-      }
+      // Event bindings
+      el.playerName.addEventListener("change", () => registerPlayerName(el.playerName.value));
+      el.entryForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await registerPlayerName(el.playerName.value);
+        const qId = el.questionId.value;
+        const res = await api("post_entry", {
+          entryAction: el.entryAction.value,
+          player: el.playerName.value.trim(),
+          questionId: qId,
+          questionText: el.questionPreview.textContent,
+          answer: el.answerText.value.trim()
+        });
+        if (res) { el.answerText.value = ""; log("Entry posted."); }
+      });
 
-      async function resetRoom() {
-        saveConfig();
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        const pass = String(el.gamePass?.value || "");
-        const players = Number(el.playerCount?.value || 10);
-        const hostName = String(el.hostName?.value || "Derk").trim();
-        isBusy = true;
-        if (el.resetRoomBtn) el.resetRoomBtn.disabled = true;
-        setStatus("Resetting...", `Clearing ${room}`, "");
-        try {
-          const res = await fetch(`${base}/reset?room=${encodeURIComponent(room)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Game-Pass": pass },
-            body: JSON.stringify({ action: "reset_room", room, players, hostName, pass })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          applyRoomState(data, room);
-        } catch (err) {
-          setStatus("Reset failed", err.message || "Request failed", "err");
-        } finally {
-          isBusy = false;
-          if (el.resetRoomBtn) el.resetRoomBtn.disabled = false;
-          syncRoundAndFinaleUI();
-        }
-      }
+      el.questionPoolForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await registerPlayerName(el.playerName.value);
+        const res = await api("submit_question", { author: el.playerName.value.trim(), text: el.poolQuestionInput.value.trim() });
+        if (res) { el.poolQuestionInput.value = ""; log("Question saved."); }
+      });
 
-      async function submitPoolQuestion(event) {
-        event.preventDefault();
-        if (isEnded || currentPhase === "judging") return;
-        saveConfig();
-        const author = String(el.playerName?.value || "").trim();
-        const text = String(el.poolQuestionInput?.value || "").trim();
-        if (!author || !text) return;
-        await registerPlayerName(author);
-
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        isBusy = true;
-        if (el.submitQuestionBtn) el.submitQuestionBtn.disabled = true;
-        try {
-          const res = await fetch(`${base}/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "submit_question", room, author, text })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          if (el.poolQuestionInput) el.poolQuestionInput.value = "";
-          applyRoomState(data, room);
-        } catch (err) {
-          if (el.activityLog) el.activityLog.textContent = `Question error: ${err.message || "Request failed"}`;
-        } finally {
-          isBusy = false;
-          if (el.submitQuestionBtn) el.submitQuestionBtn.disabled = false;
-        }
-      }
-
-      async function submitEntry(event) {
-        event.preventDefault();
-        if (isEnded || currentPhase === "judging" || currentRound === 3) return;
-        if (hasAnsweredCurrentQuestion()) {
-          if (el.activityLog) el.activityLog.textContent = "You have already submitted an answer for this question.";
-          syncAlreadyAnsweredUI();
-          return;
-        }
-        saveConfig();
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        const entryAction = ROUND_ACTIONS[currentRound] || "judge_trivia";
-        const player = String(el.playerName?.value || "").trim();
-        const answer = String(el.answerText?.value || "").trim();
-        const questionId = entryAction === "judge_bak" ? "bak" : (el.questionId?.value || "q1");
-        if (!player || !answer) return;
-        await registerPlayerName(player);
-
-        const poolItem = currentQuestions.find((q) => q.id === questionId);
-        const questionText = entryAction === "judge_bak"
-          ? ROUND4_QUESTION
-          : entryAction === "judge_round2"
-            ? (poolItem?.text || "")
-            : (TRIVIA_QUESTIONS[questionId] || TRIVIA_QUESTIONS.q1);
-
-        isBusy = true;
-        if (el.submitBtn) el.submitBtn.disabled = true;
-        try {
-          const res = await fetch(`${base}/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "post_entry",
-              entryAction,
-              room,
-              player,
-              questionId,
-              questionText,
-              answer
-            })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          if (el.answerText) el.answerText.value = "";
-          applyRoomState(data, room);
-        } catch (err) {
-          if (el.activityLog) el.activityLog.textContent = `Error: ${err.message || "Request failed"}`;
-        } finally {
-          isBusy = false;
-          syncAlreadyAnsweredUI();
-        }
-      }
-
-      async function handlePeerVoteClick(event) {
-        if (isEnded || currentPhase !== "judging") return;
-        const btn = event.target.closest(".cast-vote-btn");
+      el.peerQueue.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".vote-submit-btn");
         if (!btn) return;
         const card = btn.closest(".entry");
         const entryId = card?.dataset.entryId;
-        const points = Number(card?.querySelector(".vote-points")?.value || 3);
-        const note = String(card?.querySelector(".vote-note")?.value || "").trim();
-        const voter = String(el.playerName?.value || "").trim();
-        if (!entryId || !voter) return;
-        await registerPlayerName(voter);
+        const points = Number(card.querySelector(".vote-points").value || 3);
+        const note = card.querySelector(".vote-note").value.trim();
+        const voter = el.playerName.value.trim();
+        if (!voter) return log("Set your player name first.");
+        const res = await api("cast_vote", { entryId, voter, points, note });
+        if (res) log("Vote saved.");
+      });
 
-        const entry = currentEntries.find((e) => e.id === entryId);
-        if (!entry || entry.action === "judge_bak") return;
-        if (normName(entry.player) === normName(voter)) {
-          if (el.activityLog) el.activityLog.textContent = "You can't vote on your own entry.";
+      el.photoUploadForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const file = el.photoFileInput.files?.[0];
+        if (!file) return;
+        await registerPlayerName(el.playerName.value);
+        const res = await fetch(`${cleanUrl(el.workerUrl.value)}/upload`, {
+          method: "POST",
+          headers: { "X-Room-Code": cleanRoom(el.roomCode.value), "X-Player-Name": el.playerName.value.trim() || "Guest" },
+          body: await file.arrayBuffer()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) { applyState(data); el.photoFileInput.value = ""; log("Photo uploaded."); }
+        else log(`Upload error: ${data.error || res.status}`);
+      });
+
+      el.photoGallery.addEventListener("click", async (e) => {
+        const capBtn = e.target.closest(".cap-submit-btn");
+        if (capBtn) {
+          const card = capBtn.closest(".photo-card");
+          const text = card.querySelector(".cap-input").value.trim();
+          if (!text) return;
+          const res = await api("submit_caption", { photoId: card.dataset.photoId, author: el.playerName.value.trim(), text });
+          if (res) log("Caption posted.");
           return;
         }
-
-        saveConfig();
-        const base = cleanUrl(el.workerUrl?.value);
-        const room = cleanRoom(el.roomCode?.value);
-        isBusy = true;
-        btn.disabled = true;
-        try {
-          const res = await fetch(`${base}/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "cast_vote", room, entryId, voter, points, note })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
-          applyRoomState(data, room);
-        } catch (err) {
-          if (el.activityLog) el.activityLog.textContent = `Vote failed: ${err.message || "Request failed"}`;
-        } finally {
-          isBusy = false;
-          btn.disabled = false;
+        const voteBtn = e.target.closest(".cap-vote-btn");
+        if (voteBtn) {
+          await api("vote_caption", { captionId: voteBtn.dataset.capId, voter: el.playerName.value.trim(), points: Number(voteBtn.dataset.pts || 3) });
         }
-      }
+      });
+
+      el.bakVoteForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await api("cast_bak_vote", { voter: el.playerName.value.trim(), targetPlayer: el.bakVoteTarget.value });
+      });
+
+      el.bakPerfForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await api("judge_bak_performance", {
+          judge: el.playerName.value.trim(),
+          targetPlayer: el.bakPerfTarget.value,
+          score: Number(el.bakPerfScore.value || 3),
+          note: el.bakPerfNote.value.trim()
+        });
+        el.bakPerfNote.value = "";
+      });
+
+      el.spotlightForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await api("submit_spotlight_speech", { author: el.playerName.value.trim(), text: el.spotlightText.value.trim() });
+        if (res) { el.spotlightText.value = ""; log("Spotlight shared."); }
+      });
+
+      // Host controls
+      el.hostForm.addEventListener("submit", async (e) => { e.preventDefault(); saveConfig(); await pollState(); });
+      el.openNextRoundBtn.addEventListener("click", () => api("advance_round", {}, true));
+      el.startJudgingBtn.addEventListener("click", () => api("start_judging", {}, true));
+      el.nextQuestionBtn.addEventListener("click", () => api("advance_judging_question", { force: false }, true));
+      el.forceNextQuestionBtn.addEventListener("click", () => api("advance_judging_question", { force: true }, true));
+      el.endSessionBtn.addEventListener("click", () => api("end_session", {}, true));
+      el.setSpotlightBtn.addEventListener("click", () => api("set_spotlight_player", { spotlightPlayer: el.spotlightPlayerSelect.value }, true));
+      el.rerollBakTieBtn.addEventListener("click", () => api("reroll_bak_tie", {}, true));
+      el.resetRoomBtn.addEventListener("click", () => api("reset_room", { players: Number(el.playerCount.value || 10), hostName: el.hostName.value.trim() || "Derk" }, true));
+      el.lockHostBtn.addEventListener("click", () => {
+        el.hostCard.hidden = true;
+        el.cardsGrid.classList.add("single-col");
+        try { sessionStorage.removeItem(HOST_UNLOCK_KEY); } catch {}
+      });
+      el.copyGuestLinkBtn.addEventListener("click", () => {
+        const u = new URL(location.href);
+        u.searchParams.set("room", cleanRoom(el.roomCode.value));
+        u.searchParams.delete("host");
+        navigator.clipboard?.writeText(u.toString()).catch(() => {});
+        log("Guest link copied.");
+      });
 
       loadConfig();
-      applyUrlParams();
-      if (el.entryAction && !el.entryAction.value) {
-        el.entryAction.value = "judge_trivia";
-      }
-      populateQuestionSelect();
-      populateSpotlightSelect();
-      syncRoundAndFinaleUI();
-
-      el.questionId?.addEventListener("change", () => {
-        updateQuestionPreview();
-        syncAlreadyAnsweredUI();
-      });
-      el.copyGuestLinkBtn?.addEventListener("click", copyGuestLink);
-      el.lockHostBtn?.addEventListener("click", () => setHostVisible(false, false));
-      el.openNextRoundBtn?.addEventListener("click", () => hostAction("advance_round"));
-      el.startJudgingBtn?.addEventListener("click", () => hostAction("start_judging"));
-      el.nextQuestionBtn?.addEventListener("click", () => hostAction("advance_judging_question", { force: false }));
-      el.forceNextQuestionBtn?.addEventListener("click", () => hostAction("advance_judging_question", { force: true }));
-      el.endSessionBtn?.addEventListener("click", () => hostAction("end_session"));
-      el.setSpotlightBtn?.addEventListener("click", saveSpotlightPlayer);
-      el.spotlightForm?.addEventListener("submit", submitSpotlightSpeech);
-      el.rerollBakTieBtn?.addEventListener("click", () => hostAction("reroll_bak_tie"));
-      el.hostForm?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        saveConfig();
-        syncRoom();
-      });
-      el.resetRoomBtn?.addEventListener("click", resetRoom);
-      el.bakVoteForm?.addEventListener("submit", submitBakVote);
-      el.bakPerfForm?.addEventListener("submit", submitBakPerf);
-      el.photoUploadForm?.addEventListener("submit", uploadPhoto);
-      el.photoGallery?.addEventListener("click", handlePhotoGalleryClick);
-      el.questionPoolForm?.addEventListener("submit", submitPoolQuestion);
-      el.entryForm?.addEventListener("submit", submitEntry);
-      el.peerQueue?.addEventListener("click", handlePeerVoteClick);
-
-      syncRoom();
-
-      setInterval(() => {
-        const activeTag = document.activeElement?.tagName;
-        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
-        syncRoom();
-      }, 5000);
+      renderAll();
+      pollState();
+      setInterval(pollState, 3000);
     })();
   </script>
 </body>
